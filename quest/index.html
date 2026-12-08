@@ -62,11 +62,6 @@ body.phone{overflow:auto;background:#f4f0e6;color:var(--ink)}
 #big h1{font-size:calc(var(--px)*22);font-weight:700;color:#f8d040;line-height:1;margin-top:calc(var(--px)*4);letter-spacing:calc(var(--px)*.5);
   text-shadow:calc(var(--px)*1.5) 0 #2a3a8a,calc(var(--px)*-1.5) 0 #2a3a8a,0 calc(var(--px)*1.5) #2a3a8a,0 calc(var(--px)*-1.5) #2a3a8a,calc(var(--px)*1.5) calc(var(--px)*1.5) #2a3a8a,calc(var(--px)*-1.5) calc(var(--px)*1.5) #2a3a8a,calc(var(--px)*1.5) calc(var(--px)*-1.5) #2a3a8a,calc(var(--px)*-1.5) calc(var(--px)*-1.5) #2a3a8a,calc(var(--px)*3) calc(var(--px)*4) 0 rgba(20,30,80,.35)}
 #big .sub{font-size:calc(var(--px)*8);color:#fff;font-weight:700;text-shadow:calc(var(--px)*1) calc(var(--px)*1) 0 #2a3a8a;margin-top:calc(var(--px)*4)}
-#big .logo{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:calc(var(--px)*3)}
-#big h1 span{display:inline-block;transform:translateY(calc(var(--px)*var(--i)*var(--i)*1.1)) rotate(calc(var(--i)*3deg))}
-#big h1{font-size:calc(var(--px)*30)!important;margin-top:0!important;letter-spacing:calc(var(--px)*.8)!important}
-#big .bub{position:relative;margin-top:calc(var(--px)*-1);background:#2a4aa8;color:#f8d040;font-weight:700;font-size:calc(var(--px)*11);padding:calc(var(--px)*2) calc(var(--px)*9) calc(var(--px)*3);border-radius:50%;border:calc(var(--px)*1.5) solid #f8d040;box-shadow:0 0 0 calc(var(--px)*1.2) #1a2a6a,calc(var(--px)*2) calc(var(--px)*3) 0 rgba(20,30,80,.35);text-shadow:calc(var(--px)*.8) calc(var(--px)*.8) 0 #1a2a6a}
-#big .bub::after{content:"";position:absolute;left:50%;bottom:calc(var(--px)*-5.5);transform:translateX(-50%);border:calc(var(--px)*4) solid transparent;border-top:calc(var(--px)*5) solid #2a4aa8}
 #big .start{position:absolute;bottom:calc(var(--px)*4);font-size:calc(var(--px)*10);font-weight:700;color:#fff;text-shadow:calc(var(--px)*1) calc(var(--px)*1) 0 #2a3a8a;animation:blink 1s steps(1) infinite}
 #big .card{margin:auto;background:#fff;border:calc(var(--px)*2) solid #a8c8e8;box-shadow:inset 0 0 0 calc(var(--px)*1.2) #6890d0,calc(var(--px)*2) calc(var(--px)*3) 0 rgba(0,0,0,.2);border-radius:calc(var(--px)*6);padding:calc(var(--px)*10) calc(var(--px)*14);max-width:80%}
 #big .card h2{font-size:calc(var(--px)*15);color:#e05030;line-height:1.1;margin-bottom:calc(var(--px)*5)}
@@ -421,7 +416,7 @@ function mk(w,h,draw){
 const BIG = {};
 BIG.noor = mk(44,58,P=>{
   const HB='#1a161e',HM='#29252f',HL='#4a4660',SK='#b47c56',SS='#92603e',SL='#c89068',BL='#c06a52',SW='#e8b030',SWS='#b88420',SWL='#f8d064';
-  P.ell(22,22,17,18,HB); P.rect(5,22,11,27,HB); P.ell(10.5,49,5.5,3,HB); P.rect(28,22,11,27,HB); P.ell(33.5,49,5.5,3,HB);
+  P.ell(22,22,17,18,HB); P.rect(5,22,11,28,HB); P.rect(28,22,11,28,HB);
   P.rect(18,33,8,7,SS);
   for(let y=38;y<58;y++){const hw=Math.min(21,10+(y-38)*.8);P.rect(Math.round(22-hw),y,Math.round(hw*2),1,SW);}
   P.recol(SW,SWS,(x,y)=>x>=33); P.recol(SW,SWL,(x,y)=>x<=9&&y<48); P.rect(21,46,1,12,SWS);
@@ -481,6 +476,29 @@ BIG.al = mk(48,58,P=>{
   P.rect(20,31,8,1,'#8a3a3a'); P.px(19,30,'#8a3a3a'); P.px(28,30,'#8a3a3a'); P.rect(21,32,6,1,SS);
   P.rect(38,40,8,12,S); P.rect(44,40,2,12,SD);
   P.ell(42,36,4,4,SK); P.rect(40,30,2,5,SK); P.px(43,37,SS);
+});
+
+
+BIG.docF = mk(48,58,P=>{
+  const SK='#f0c098',SS='#d09a70',SL='#f8d4b0',H='#5a3a28',HD='#3e2818',HL='#7a5438',J='#4878c8',JD='#3058a0',JL='#6898e0',GL='#30303a';
+  for(let y=38;y<58;y++){const hw=Math.min(22,10+(y-38)*.8);P.rect(Math.round(24-hw),y,Math.round(hw*2),1,J);}
+  P.recol(J,JD,(x,y)=>x>=35); P.recol(J,JL,(x,y)=>x<=12&&y<48);
+  for(let y=38;y<54;y++){const hw=Math.max(0,6-(y-38)*.4);P.rect(Math.round(24-hw),y,Math.round(hw*2),1,'#f4f4f0');}
+  P.rect(23,40,2,14,'#d8d8e0');
+  P.rect(20,33,8,6,SS);
+  P.ell(24,24,10.5,12,SK); P.recol(SK,SS,(x,y)=>x>=31||y>=34); P.rect(16,28,2,2,SL);
+  P.ell(13,25,2.5,3.5,SK); P.ell(35,25,2.5,3.5,SS);
+  P.ell(24,14,12,7.5,H); P.rect(12,14,4,8,H); P.rect(32,14,4,8,H); P.rect(15,15,18,3,H);
+  [17,18,22,23,27,28,31].forEach(x=>P.px(x,18,H));
+  [[16,10],[19,9],[22,8],[26,8],[29,9]].forEach(([x,y])=>P.px(x,y,HL)); [[18,13],[24,12],[30,14],[14,16]].forEach(([x,y])=>P.px(x,y,HD));
+  P.rect(16,20,6,1,HD); P.rect(26,20,6,1,HD);
+  [[15,22],[25,22]].forEach(([x,y])=>{P.rect(x,y,8,1,GL);P.rect(x,y+5,8,1,GL);P.rect(x,y,1,6,GL);P.rect(x+7,y,1,6,GL);P.rect(x+1,y+1,6,4,'#e4f0f8');P.rect(x+3,y+2,2,2,'#2a2030');P.px(x+3,y+2,'#ffffff');});
+  P.rect(23,23,2,1,GL);
+  P.px(24,28,SS); P.px(25,29,SS);
+  P.rect(20,31,8,2,'#8a3a3a'); P.rect(21,31,6,1,'#ffffff'); P.px(19,30,'#8a3a3a'); P.px(28,30,'#8a3a3a');
+  P.rect(38,40,8,12,J); P.rect(44,40,2,12,JD); P.rect(38,38,8,2,'#f4f4f0');
+  P.ell(42,35,4,4,SK); P.px(41,36,SS); P.px(43,36,SS);
+  P.rect(44,26,2,10,'#e03838'); P.rect(44,26,2,2,'#f8f8f8');
 });
 
 const HAIR = [['#2a2a30','#4a4a58'],['#8a5028','#b87840'],['#e8c050','#f8e088'],['#5a3a28','#7a5438'],['#c86830','#e89050'],['#2a2a30','#4a4a58']];
@@ -600,7 +618,7 @@ function render(now){
   if (G.scene==='class') drawClass(t);
   else if (G.scene==='battle') drawBattle(t);
   else drawSky(t);
-  if (G.scene==='title') ctx.drawImage(BIG.noor, 186, 102 + (Math.floor(t/500)%2));
+  if (G.scene==='title') ctx.drawImage(BIG.docF, 184, 102 + (Math.floor(t/500)%2));
   if (G.fx) G.fx(t);
   if (anim) { const p = Math.min(1,(t-anim.t0)/anim.dur); anim.fn(p,t); if (p>=1){ const r=anim.res; anim=null; r(); } }
   requestAnimationFrame(render);
@@ -776,7 +794,7 @@ function title(){
     daan:{x:DAAN_SEAT[0]+7, y:DAAN_SEAT[1]+3, vis:true, walking:false}, al:{x:214,y:10,vis:false}});
   hideText(); $('menu').style.display='none'; showStats(false); meters();
   const b=$('big'); b.style.display='flex';
-  b.innerHTML='<div class="logo"><h1>'+'MENDEL'.split('').map((c,i)=>'<span style="--i:'+(i-2.5)+'">'+c+'</span>').join('')+'</h1><div class="bub">QUEST</div></div><div class="start">▶ DRUK OP START</div>';
+  b.innerHTML='<h1>MENDEL QUEST</h1><div class="start">▶ DRUK OP START</div>';
   if (db) db.ref(SESSION+'/state').set({open:false}).catch(()=>{});
   panel();
 }
