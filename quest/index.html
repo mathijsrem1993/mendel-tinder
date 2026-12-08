@@ -170,6 +170,15 @@ const PHONE = new URLSearchParams(location.search).has('stem');
 /* =====================================================
    SPELBOOM: hier staan alle teksten en keuzes
    ===================================================== */
+const WN = () => ['eerste','tweede','laatste'][Math.min(G.warns,2)];
+const WL = () => ['WAARSCHUWING','2E WAARSCHUWING','LAATSTE KANS'][Math.min(G.warns,2)];
+const WLANG = () => ['Eerste waarschuwing geven','Tweede waarschuwing geven','Laatste waarschuwing geven'][Math.min(G.warns,2)];
+const WBUB = () => ['1e waarschuwing','2e waarschuwing','Laatste kans'][Math.min(G.warns,2)];
+const WSAY = () => ['DOCENT: "Dit is je eerste waarschuwing."','DOCENT: "Dit is je tweede waarschuwing. Nog één keer en je gaat eruit."','DOCENT: "Dit is je laatste waarschuwing."'][Math.min(G.warns,2)];
+const WARN_OPT = go => ({l:WL, lang:WLANG, go});
+const REMOVE = [{t:'say', x:'DOCENT wil NOOR uit de les verwijderen...'},
+  {t:'if', c:()=>G.warns===0 && G.rewinds===0, then:'rewind', else:'removeGo'}];
+
 const SCRIPT = {
   intro: [
     {t:'scene', s:'class'},
@@ -178,103 +187,129 @@ const SCRIPT = {
     {t:'say', x:'Achterin begint NOOR te kletsen...'},
     {t:'fx', a:'exclaim'},
     {t:'fx', a:'transition'},
+    {t:'meter', rust:-15},
     {t:'say', x:'NOOR breekt afspraak 4: we luisteren naar elkaar.'},
     {t:'go', to:'r1'}
   ],
   r1: [{t:'menu', id:'r1', q:'NOOR praat door de uitleg heen. Wat doet DOCENT?', o:[
     {l:'NON-VERBAAL',  lang:'Non-verbaal contact', go:'r1a'},
     {l:'AANSPREKEN',   lang:'Persoonlijk aanspreken', go:'r1b'},
-    {l:'WAARSCHUWING', lang:'Eerste waarschuwing geven', go:'r1c'},
-    {l:'VERWIJDEREN',  lang:'Uit de les verwijderen', go:'r1d'}]}],
+    WARN_OPT('r1c'),
+    {l:'VERWIJDEREN',  lang:'Uit de les verwijderen', go:'remove'}]}],
   r1a: [
-    {t:'say', x:'DOCENT maakt oogcontact met NOOR.'}, {t:'fx', a:'act', i:'eye'}, {t:'fx', a:'emote', i:'excl'},
+    {t:'say', x:'DOCENT maakt oogcontact met NOOR.'}, {t:'fx', a:'act', i:'eye'}, {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'excl'},
     {t:'say', x:'NOOR kijkt op en stopt met praten.'},
-    {t:'meter', rust:+20}, {t:'go', to:'r2pre'}],
+    {t:'meter', rust:+15}, {t:'set', f:()=>{G.last='eye';}}, {t:'go', to:'r2pre'}],
   r1b: [
-    {t:'say', x:'DOCENT spreekt NOOR persoonlijk aan.'}, {t:'fx', a:'act', i:'talk'}, {t:'fx', a:'emote', i:'excl'},
+    {t:'say', x:'DOCENT spreekt NOOR persoonlijk aan.'}, {t:'fx', a:'act', i:'talk'}, {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'excl'},
     {t:'say', x:'NOOR stopt. Een paar leerlingen kijken om.'},
-    {t:'meter', rust:+15}, {t:'go', to:'r2pre'}],
+    {t:'meter', rust:+15}, {t:'set', f:()=>{G.last='talk';}}, {t:'go', to:'r2pre'}],
   r1c: [
-    {t:'say', x:'DOCENT geeft NOOR een eerste waarschuwing.'}, {t:'fx', a:'act', i:'warn'}, {t:'fx', a:'emote', i:'dots'},
+    {t:'say', x:()=>'DOCENT geeft NOOR een '+WN()+' waarschuwing.'}, {t:'fx', a:'act', i:'warn', l:WBUB}, {t:'set', f:()=>{G.warns++; G.last='warn';}},
+    {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'dots'},
     {t:'say', x:'NOOR stopt, maar zucht hoorbaar.'},
-    {t:'meter', rust:+15, rel:-15}, {t:'go', to:'r2pre'}],
-  r1d: [
-    {t:'say', x:'DOCENT wil NOOR verwijderen...'},
-    {t:'say', x:'Wacht even... zo vroeg al?'},
+    {t:'meter', rust:+15, rel:-10}, {t:'go', to:'r2pre'}],
+
+  remove: REMOVE,
+  rewind: [
+    {t:'say', x:'Wacht even... zonder één waarschuwing?'},
     {t:'fx', a:'rewind'},
+    {t:'set', f:()=>{G.rewinds++;}},
     {t:'say', x:'Opgeslagen spel geladen. Probeer het nog eens!'},
-    {t:'go', to:'r1'}],
+    {t:'goRound'}],
+  removeGo: [
+    {t:'set', f:()=>{G.early = G.warns===0;}},
+    {t:'fx', a:'act', i:'door'}, {t:'go', to:'endB'}],
 
   r2pre: [
     {t:'fx', a:'toClass'},
     {t:'say', x:'De uitleg gaat verder. Het is even rustig...'},
-    {t:'fx', a:'talk'},
+    {t:'fx', a:'talk'}, {t:'pose', p:'talk'},
     {t:'say', x:'...maar dan begint NOOR opnieuw!'},
     {t:'fx', a:'exclaim'},
     {t:'fx', a:'transition'},
+    {t:'meter', rust:-15},
     {t:'say', x:'NOOR praat weer door de uitleg heen.'},
     {t:'go', to:'r2'}],
   r2: [{t:'menu', id:'r2', q:'NOOR praat wéér door de uitleg heen. Wat doet DOCENT?', o:[
     {l:'NON-VERBAAL',  lang:'Non-verbaal contact', go:'r2a'},
     {l:'AANSPREKEN',   lang:'Persoonlijk aanspreken', go:'r2b'},
-    {l:'WAARSCHUWING', lang:'Eerste waarschuwing geven', go:'r2c'},
-    {l:'VERWIJDEREN',  lang:'Uit de les verwijderen', go:'r2d'}]}],
+    WARN_OPT('r2c'),
+    {l:'VERWIJDEREN',  lang:'Uit de les verwijderen', go:'remove'}]}],
   r2a: [
     {t:'say', x:'DOCENT maakt oogcontact met NOOR.'}, {t:'fx', a:'act', i:'eye'}, {t:'fx', a:'wait', ms:500},
     {t:'say', x:'NOOR ziet het niet eens en praat door.'},
-    {t:'meter', rust:-20}, {t:'go', to:'r3pre'}],
+    {t:'meter', rust:-10}, {t:'set', f:()=>{G.last='eye';}}, {t:'go', to:'r3eye'}],
   r2b: [
-    {t:'say', x:'DOCENT spreekt NOOR persoonlijk aan.'}, {t:'fx', a:'act', i:'talk'}, {t:'fx', a:'emote', i:'dots', l:'Mompel...'},
+    {t:'say', x:'DOCENT spreekt NOOR persoonlijk aan.'}, {t:'fx', a:'act', i:'talk'}, {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'dots', l:'Mompel...'},
     {t:'say', x:'NOOR stopt, maar mompelt iets.'},
-    {t:'meter', rust:+10, rel:-5}, {t:'go', to:'r3pre'}],
+    {t:'meter', rust:+10, rel:-5}, {t:'set', f:()=>{G.last='talk';}}, {t:'go', to:'r3pre'}],
   r2c: [
-    {t:'say', x:'DOCENT geeft NOOR een eerste waarschuwing.'}, {t:'fx', a:'act', i:'warn'}, {t:'fx', a:'emote', i:'dots', l:'Mompel...'},
+    {t:'say', x:()=>'DOCENT geeft NOOR een '+WN()+' waarschuwing.'}, {t:'fx', a:'act', i:'warn', l:WBUB}, {t:'set', f:()=>{G.warns++; G.last='warn';}},
+    {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'dots', l:'Mompel...'},
     {t:'say', x:'NOOR stopt, maar mompelt iets.'},
     {t:'meter', rust:+10, rel:-10}, {t:'go', to:'r3pre'}],
-  r2d: [{t:'say', x:'DOCENT verwijdert NOOR uit de les.'}, {t:'fx', a:'act', i:'door'}, {t:'go', to:'endB'}],
+
+  r3eye: [
+    {t:'say', x:'Ook SANNE begint mee te kletsen.'},
+    {t:'meter', rust:-10},
+    {t:'go', to:'r3e'}],
+  r3e: [{t:'menu', id:'r3e', q:'NOOR en SANNE kletsen samen. Wat doet DOCENT?', o:[
+    {l:'NON-VERBAAL',  lang:'Nog een keer non-verbaal contact', go:'r3e_a'},
+    {l:'AANSPREKEN',   lang:'Noor persoonlijk aanspreken', go:'r3e_b'},
+    WARN_OPT('r3e_c'),
+    {l:'VERWIJDEREN',  lang:'Noor uit de les verwijderen', go:'remove'}]}],
+  r3e_a: [
+    {t:'say', x:'DOCENT maakt opnieuw oogcontact.'}, {t:'fx', a:'act', i:'eye'}, {t:'fx', a:'wait', ms:500},
+    {t:'say', x:'Ze hebben het niet door.'}, {t:'go', to:'r4pre'}],
+  r3e_b: [
+    {t:'say', x:'DOCENT spreekt NOOR persoonlijk aan.'}, {t:'fx', a:'act', i:'talk'}, {t:'set', f:()=>{G.last='talk';}}, {t:'go', to:'r3pre'}],
+  r3e_c: [
+    {t:'say', x:()=>'DOCENT geeft NOOR een '+WN()+' waarschuwing.'}, {t:'fx', a:'act', i:'warn', l:WBUB}, {t:'set', f:()=>{G.warns++; G.last='warn';}},
+    {t:'go', to:'r3pre'}],
 
   r3pre: [
-    {t:'fx', a:'emote', i:'angry'},
+    {t:'pose', p:'talk'}, {t:'fx', a:'emote', i:'angry'},
     {t:'say', x:'NOOR: "Waarom zeg je het alleen tegen mij?"'},
     {t:'say', x:'NOOR: "Sanne praat ook!"'},
-    {t:'meter', rust:-10},
-    {t:'say', x:'NOOR breekt afspraak 1: woorden die bijdragen aan een fijne sfeer.'},
+    {t:'meter', rust:-10, rel:-5},
+    {t:'say', x:'NOOR breekt afspraak 1: we kiezen woorden die bijdragen aan een fijne sfeer, ook als we het oneens zijn.'},
     {t:'go', to:'r3'}],
   r3: [{t:'menu', id:'r3', q:'NOOR gaat in de tegenaanval. Wat doet DOCENT?', o:[
-    {l:'KORT & RUSTIG',    lang:'Kort en rustig: "Ik spreek jou nu aan. We praten na de les."', go:'r3a'},
-    {l:'DISCUSSIE',        lang:'In discussie gaan', go:'r3b'},
-    {l:'2E WAARSCHUWING',  lang:'Tweede waarschuwing geven', go:'r3c'},
-    {l:'VERWIJDEREN',      lang:'Uit de les verwijderen', go:'r3d'}]}],
+    {l:'KORT & RUSTIG', lang:'Kort en rustig: "Ik spreek jou nu aan. We praten na de les."', go:'r3a'},
+    {l:'DISCUSSIE',     lang:'In discussie gaan', go:'r3b'},
+    WARN_OPT('r3c'),
+    {l:'VERWIJDEREN',   lang:'Uit de les verwijderen', go:'remove'}]}],
   r3a: [
     {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
     {t:'say', x:'DOCENT: "Ik spreek jou nu aan. We praten na de les."'},
-    {t:'fx', a:'emote', i:'ok'}, {t:'say', x:'NOOR pakt haar schrift.'},
+    {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'ok'}, {t:'say', x:'NOOR pakt haar schrift.'},
     {t:'meter', rust:+30, rel:+10}, {t:'go', to:'endA'}],
   r3b: [
     {t:'say', x:'DOCENT gaat met NOOR in discussie.'}, {t:'fx', a:'act', i:'talk2'},
     {t:'say', x:'NOOR krijgt publiek. De hele klas kijkt mee...'},
-    {t:'meter', rust:-30}, {t:'go', to:'r4pre'}],
+    {t:'meter', rust:-20}, {t:'go', to:'r4pre'}],
   r3c: [
-    {t:'fx', a:'act', i:'warn', l:'2e waarschuwing'},
-    {t:'say', x:'DOCENT: "Nog één keer en je gaat eruit."'},
-    {t:'fx', a:'emote', i:'angry'}, {t:'say', x:'NOOR stopt, maar is boos.'},
+    {t:'fx', a:'act', i:'warn', l:WBUB},
+    {t:'say', x:WSAY}, {t:'set', f:()=>{G.warns++;}},
+    {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'angry'}, {t:'say', x:'NOOR stopt, maar is boos.'},
     {t:'meter', rust:+20, rel:-20}, {t:'go', to:'endA'}],
-  r3d: [{t:'say', x:'DOCENT verwijdert NOOR uit de les.'}, {t:'fx', a:'act', i:'door'}, {t:'go', to:'endB'}],
 
   r4pre: [
-    {t:'say', x:'De klas lacht mee.'},
+    {t:'pose', p:'talk'},
+    {t:'say', x:'NOOR maakt er een grapje over. De klas lacht mee.'},
     {t:'fx', a:'shake'},
     {t:'meter', rust:-15},
     {t:'say', x:'NOOR staat op en loopt door het lokaal.'},
     {t:'go', to:'r4'}],
   r4: [{t:'menu', id:'r4', q:'De klas loopt uit de hand. Wat doet DOCENT?', o:[
     {l:'AFDELINGSLEIDER', lang:'Afdelingsleider erbij halen', go:'endC'},
-    {l:'VERWIJDEREN',     lang:'Uit de les verwijderen', go:'r4b'},
+    {l:'VERWIJDEREN',     lang:'Uit de les verwijderen', go:'removeGo'},
     {l:'LES STILLEGGEN',  lang:'Les stilleggen en de groep aanspreken', go:'r4c'},
     {l:'NEGEREN',         lang:'Negeren en doorgaan met de les', go:'r4d'}]}],
-  r4b: [{t:'say', x:'DOCENT verwijdert NOOR uit de les.'}, {t:'fx', a:'act', i:'door'}, {t:'go', to:'endB'}],
   r4c: [
     {t:'say', x:'DOCENT legt de les even stil.'}, {t:'fx', a:'act', i:'pause'},
+    {t:'pose', p:'quiet'},
     {t:'say', x:'Het wordt stil in de klas. NOOR gaat zitten.'},
     {t:'meter', rust:+40, rel:-5}, {t:'go', to:'endA'}],
   r4d: [
@@ -288,10 +323,10 @@ const SCRIPT = {
     {t:'say', x:'Het wordt rustig in de klas. Iedereen werkt weer.'},
     {t:'end', k:'A'}],
   endB: [
+    {t:'meter', rel:-30},
     {t:'fx', a:'toClass'},
     {t:'say', x:'NOOR moet het lokaal verlaten.'},
     {t:'fx', a:'daanOut'},
-    {t:'meter', rel:-30},
     {t:'say', x:'NOOR gaat naar de afdelingsleider.'},
     {t:'end', k:'B'}],
   endC: [
@@ -303,7 +338,6 @@ const SCRIPT = {
     {t:'say', x:'AFDELINGSLEIDER neemt NOOR mee voor een gesprek op de gang.'},
     {t:'fx', a:'toClass'},
     {t:'fx', a:'bothOut'},
-    {t:'meter', rust:+60},
     {t:'say', x:'DOCENT gaat verder met de les.'},
     {t:'end', k:'C'}]
 };
@@ -420,7 +454,7 @@ function mk(w,h,draw){
   return c;
 }
 const BIG = {};
-BIG.noor = mk(44,58,P=>{
+function noorSprite(talk){ return mk(44,58,P=>{
   const HB='#1a161e',HM='#29252f',HL='#4a4660',SK='#b47c56',SS='#92603e',SL='#c89068',BL='#c06a52',SW='#e8b030',SWS='#b88420',SWL='#f8d064';
   P.ell(22,22,17,18,HB); P.rect(5,22,11,18,HB); P.rect(28,22,11,18,HB);
   P.rect(18,33,8,7,SS);
@@ -439,11 +473,14 @@ BIG.noor = mk(44,58,P=>{
   P.rect(25,22,5,1,HB); P.rect(25,23,4,2,'#f8f4f0'); P.rect(26,23,2,2,'#2a1a14'); P.px(26,23,'#ffffff');
   P.px(22,27,SS); P.px(23,28,SS);
   P.rect(15,28,2,1,BL); P.rect(27,28,2,1,BL);
-  P.rect(19,30,6,3,'#6a2020'); P.rect(20,30,4,1,'#ffffff'); P.px(19,32,SK); P.px(24,32,SS); P.rect(21,32,2,1,'#c85858');
+  if (talk) { P.rect(19,30,6,3,'#6a2020'); P.rect(20,30,4,1,'#ffffff'); P.px(19,32,SK); P.px(24,32,SS); P.rect(21,32,2,1,'#c85858'); }
+  else { P.rect(20,31,4,1,'#8a3a3a'); P.px(19,30,'#8a3a3a'); }
   P.px(12,30,'#f8d040'); P.px(32,30,'#f8d040');
+  if (!talk) { P.rect(8,44,1,14,SWS); P.rect(35,44,1,14,SWS); return; }
   P.rect(2,34,8,13,SW); P.rect(2,34,2,13,SWS); P.rect(2,32,8,2,SWS);
   P.ell(6,28.5,4,4.5,SK); P.rect(3,24,1,4,SK); P.rect(5,23,1,4,SK); P.rect(7,23,1,4,SK); P.rect(9,25,1,3,SK); P.px(4,28,SS); P.px(6,28,SS); P.px(8,28,SS);
-});
+}); }
+BIG.noor = noorSprite(true); BIG.noorQ = noorSprite(false);
 BIG.doc = mk(58,56,P=>{
   const H='#5a3a28',HD='#3e2818',HL='#7a5438',SK='#f0c098',SS='#d09a70',J='#4878c8',JD='#3058a0',JL='#6898e0',SH='#f4f4f0',GL='#30303a';
   for(let y=36;y<56;y++){const hw=Math.min(27,18+(y-36));P.rect(Math.round(26-hw),y,Math.round(hw*2),1,J);}
@@ -526,7 +563,7 @@ const G = {
   scene:'title', talk:false, exclaim:false, foe:'daan', slide:1, hop:0, lunge:0, fx:null,
   daan:{x:DAAN_SEAT[0]+7, y:DAAN_SEAT[1]+3, vis:true, walking:false},
   al:{x:214, y:10, vis:false}, teacher:{x:112, y:26},
-  rust:60, rel:80
+  rust:70, rel:100, warns:0, rewinds:0, last:null, round:null, early:false, pose:'talk'
 };
 
 function drawClass(t){
@@ -569,7 +606,7 @@ function drawBattle(t){
   const fx = -60 + (160+60)*e, tx = W+10 - (W+10-40)*e;
   ell(fx+22, 62, 46, 10, '#b8d098'); ell(fx+22, 62, 40, 7, '#d0e4b0');
   ell(tx+28, 116, 56, 12, '#b8d098'); ell(tx+28, 116, 49, 9, '#d0e4b0');
-  ctx.drawImage(G.foe === 'al' ? BIG.al : BIG.noor, Math.round(fx), 6 - G.hop);
+  ctx.drawImage(G.foe === 'al' ? BIG.al : (G.pose==='quiet' ? BIG.noorQ : BIG.noor), Math.round(fx), 6 - G.hop);
   ctx.drawImage(BIG.doc, Math.round(tx + G.lunge), 64);
   if (G.foe === 'al' && s>=1) { const k = Math.floor(t/150)%2; [[152,10],[214,24],[156,46],[212,50]].forEach((p,i)=>{ if((i+k)%2){ R(p[0],p[1]-3,1,7,'#f8c830'); R(p[0]-3,p[1],7,1,'#f8c830'); } }); }
 }
@@ -676,7 +713,8 @@ function hideText(){ $('tbox').style.display='none'; }
 /* ---------- STEMMEN ---------- */
 let vote = null;
 let online = 0, connected = false;
-function openVote(st){
+function openVote(st0){
+  const st = Object.assign({}, st0, {o: st0.o.map(o => ({l:X(o.l), lang:X(o.lang), go:o.go}))});
   return new Promise(res => {
     const key = st.id + '_' + Date.now().toString(36);
     vote = {key, st, counts:[0,0,0,0], cursor:0, res, picked:false};
@@ -712,7 +750,11 @@ function moveCursor(d){ if(!vote||vote.picked) return; vote.cursor=(vote.cursor+
 function markCursor(){ document.querySelectorAll('#mgrid .opt').forEach((o,i)=>o.classList.toggle('on',i===vote.cursor)); }
 function pick(i){
   if (!vote || vote.picked) return;
-  if (i === undefined) { const tot = vote.counts.reduce((a,b)=>a+b,0); i = tot ? vote.counts.indexOf(Math.max(...vote.counts)) : vote.cursor; }
+  if (i === undefined) {
+    const tot = vote.counts.reduce((a,b)=>a+b,0), mx = Math.max(...vote.counts);
+    if (tot && vote.counts.filter(c=>c===mx).length > 1) { $('vtot').textContent = 'Gelijkspel! Kies met 1-4.'; $('mq').textContent = 'Gelijkspel! Kies met 1-4.'; snd.alert(); return; }
+    i = tot ? vote.counts.indexOf(mx) : vote.cursor;
+  }
   vote.picked = true; vote.choice = i; vote.cursor = i; markCursor(); snd.select();
   document.querySelectorAll('#mgrid .opt')[i].classList.add('win');
   if (db) db.ref(SESSION+'/state').update({open:false});
@@ -794,21 +836,28 @@ const FX = {
 
 /* ---------- SCRIPT-RUNNER ---------- */
 let runId = 0;
+const X = v => typeof v === 'function' ? v() : v;
 async function run(id){
   const my = runId;
   for (const st of SCRIPT[id]) {
     if (my !== runId) return;
     if (st.t==='scene') setScene(st.s);
-    else if (st.t==='say') await say(st.x);
-    else if (st.t==='fx') await FX[st.a](st);
+    else if (st.t==='say') await say(X(st.x));
+    else if (st.t==='fx') await FX[st.a](Object.assign({}, st, {l: X(st.l)}));
+    else if (st.t==='pose') G.pose = st.p;
+    else if (st.t==='set') st.f();
     else if (st.t==='meter') { if(st.rust) G.rust=Math.max(0,Math.min(100,G.rust+st.rust)); if(st.rel) G.rel=Math.max(0,Math.min(100,G.rel+st.rel)); meters(); if((st.rust||0)+(st.rel||0)<0) snd.down(); else snd.up(); await sleep(900); }
+    else if (st.t==='if') { if (my===runId) return run(st.c() ? st.then : st.else); return; }
+    else if (st.t==='goRound') { if (my===runId) return run(G.round); return; }
     else if (st.t==='go') { if (my===runId) return run(st.to); return; }
-    else if (st.t==='menu') { const o = await openVote(st); idleVote(); if (my===runId) return run(o.go); return; }
+    else if (st.t==='menu') { G.round = st.id; const o = await openVote(st); idleVote(); if (my===runId) return run(o.go); return; }
     else if (st.t==='end') { showEnd(st.k); return; }
   }
 }
 function showEnd(k){
-  hideText(); setScene('end'); const e = ENDS[k];
+  hideText(); setScene('end'); const e0 = ENDS[k]; const e = {h:e0.h, p:e0.p.slice()};
+  if (k==='B' && G.early) e.p.push('Was dit al de juiste stap?');
+  else if (G.rel < 50) e.p.push('...maar de relatie met Noor heeft een deuk opgelopen.');
   const b = $('big'); b.style.display='flex';
   b.innerHTML = '<div class="card"><h2></h2>' + e.p.map(()=>'<p></p>').join('') + '<p class="sm">R = opnieuw spelen</p></div>';
   b.querySelector('h2').textContent = e.h; b.querySelectorAll('.card p').forEach((p,i)=>{ if(i<e.p.length) p.textContent=e.p[i]; });
@@ -816,7 +865,7 @@ function showEnd(k){
 }
 function title(){
   runId++; vote=null; advanceFn=null; anim=null; G.fx=null; document.body.classList.remove('voting');
-  Object.assign(G, {scene:'title', talk:false, exclaim:false, foe:'daan', slide:1, hop:0, lunge:0, rust:60, rel:80,
+  Object.assign(G, {scene:'title', talk:false, exclaim:false, foe:'daan', slide:1, hop:0, lunge:0, rust:70, rel:100, warns:0, rewinds:0, last:null, round:null, early:false, pose:'talk',
     daan:{x:DAAN_SEAT[0]+7, y:DAAN_SEAT[1]+3, vis:true, walking:false}, al:{x:214,y:10,vis:false}});
   hideText(); $('menu').style.display='none'; $('emoDoc').style.display=$('emoFoe').style.display='none'; showStats(false); meters();
   const b=$('big'); b.style.display='flex';
