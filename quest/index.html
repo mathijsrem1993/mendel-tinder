@@ -58,6 +58,16 @@ body.phone{overflow:auto;background:#f4f0e6;color:var(--ink)}
 #sFoe{left:calc(var(--px)*8);top:calc(var(--px)*8);width:calc(var(--px)*104)}
 #sMe{right:calc(var(--px)*8);top:calc(var(--px)*72);width:calc(var(--px)*104)}
 
+.emo{display:none;align-items:center;gap:calc(var(--px)*3);background:#fff;border:calc(var(--px)*1.5) solid #6890d0;border-radius:calc(var(--px)*6);padding:calc(var(--px)*2.5) calc(var(--px)*6) calc(var(--px)*2.5) calc(var(--px)*3.5);font-size:calc(var(--px)*8);font-weight:700;line-height:1;white-space:nowrap;filter:drop-shadow(calc(var(--px)*1.5) calc(var(--px)*2) 0 rgba(40,50,80,.22));animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.emo img{width:calc(var(--px)*18);height:calc(var(--px)*16);image-rendering:pixelated;display:block}
+.emo::after{content:"";position:absolute;bottom:calc(var(--px)*-6);width:0;height:0;border:calc(var(--px)*4) solid transparent;border-top:calc(var(--px)*6) solid #6890d0}
+#emoDoc{left:calc(var(--px)*80);top:calc(var(--px)*40);transform-origin:0 100%}
+#emoDoc::after{left:calc(var(--px)*4)}
+#emoFoe{right:calc(var(--px)*86);top:calc(var(--px)*30);border-color:#e0784a;transform-origin:100% 100%;color:#c04a20}
+#emoFoe::after{right:calc(var(--px)*4);border-top-color:#e0784a;transform:none}
+#emoFoe{transform-origin:100% 100%}
+@keyframes pop{0%{transform:scale(.1);opacity:0}100%{transform:scale(1);opacity:1}}
+#emoDoc span{color:#2f5aa8}
 #big{inset:0;display:none;flex-direction:column;align-items:center;text-align:center}
 #big h1{font-size:calc(var(--px)*22);font-weight:700;color:#f8d040;line-height:1;margin-top:calc(var(--px)*4);letter-spacing:calc(var(--px)*.5);
   text-shadow:calc(var(--px)*1.5) 0 #2a3a8a,calc(var(--px)*-1.5) 0 #2a3a8a,0 calc(var(--px)*1.5) #2a3a8a,0 calc(var(--px)*-1.5) #2a3a8a,calc(var(--px)*1.5) calc(var(--px)*1.5) #2a3a8a,calc(var(--px)*-1.5) calc(var(--px)*1.5) #2a3a8a,calc(var(--px)*1.5) calc(var(--px)*-1.5) #2a3a8a,calc(var(--px)*-1.5) calc(var(--px)*-1.5) #2a3a8a,calc(var(--px)*3) calc(var(--px)*4) 0 rgba(20,30,80,.35)}
@@ -114,6 +124,8 @@ body.voting #ph,body.voting #url{display:none}
       <div class="ov stat" id="sMe"><div>DOCENT</div><div class="row"><span class="lb">RUST</span><div class="trk"><div class="fil" id="fRust"></div></div></div></div>
       <div class="ov" id="tbox"><span id="tx"></span><span class="arrow">▼</span></div>
       <div class="ov" id="menu"><div class="q" id="mq">Wat doet DOCENT?</div><div class="opts" id="mgrid"></div></div>
+      <div class="ov emo" id="emoDoc"><img alt=""><span></span></div>
+      <div class="ov emo" id="emoFoe"><img alt=""><span></span></div>
       <div class="ov" id="big"></div>
       <div class="ov" id="rew">◀◀</div>
     </div>
@@ -212,11 +224,11 @@ const SCRIPT = {
     {t:'say', x:'NOOR ziet het niet eens en praat door.'},
     {t:'meter', rust:-20}, {t:'go', to:'r3pre'}],
   r2b: [
-    {t:'say', x:'DOCENT spreekt NOOR persoonlijk aan.'}, {t:'fx', a:'act', i:'talk'}, {t:'fx', a:'emote', i:'dots'},
+    {t:'say', x:'DOCENT spreekt NOOR persoonlijk aan.'}, {t:'fx', a:'act', i:'talk'}, {t:'fx', a:'emote', i:'dots', l:'Mompel...'},
     {t:'say', x:'NOOR stopt, maar mompelt iets.'},
     {t:'meter', rust:+10, rel:-5}, {t:'go', to:'r3pre'}],
   r2c: [
-    {t:'say', x:'DOCENT geeft NOOR een eerste waarschuwing.'}, {t:'fx', a:'act', i:'warn'}, {t:'fx', a:'emote', i:'dots'},
+    {t:'say', x:'DOCENT geeft NOOR een eerste waarschuwing.'}, {t:'fx', a:'act', i:'warn'}, {t:'fx', a:'emote', i:'dots', l:'Mompel...'},
     {t:'say', x:'NOOR stopt, maar mompelt iets.'},
     {t:'meter', rust:+10, rel:-10}, {t:'go', to:'r3pre'}],
   r2d: [{t:'say', x:'DOCENT verwijdert NOOR uit de les.'}, {t:'fx', a:'act', i:'door'}, {t:'go', to:'endB'}],
@@ -234,7 +246,7 @@ const SCRIPT = {
     {l:'2E WAARSCHUWING',  lang:'Tweede waarschuwing geven', go:'r3c'},
     {l:'VERWIJDEREN',      lang:'Uit de les verwijderen', go:'r3d'}]}],
   r3a: [
-    {t:'fx', a:'act', i:'talk'},
+    {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
     {t:'say', x:'DOCENT: "Ik spreek jou nu aan. We praten na de les."'},
     {t:'fx', a:'emote', i:'ok'}, {t:'say', x:'NOOR pakt haar schrift.'},
     {t:'meter', rust:+30, rel:+10}, {t:'go', to:'endA'}],
@@ -243,7 +255,7 @@ const SCRIPT = {
     {t:'say', x:'NOOR krijgt publiek. De hele klas kijkt mee...'},
     {t:'meter', rust:-30}, {t:'go', to:'r4pre'}],
   r3c: [
-    {t:'fx', a:'act', i:'warn'},
+    {t:'fx', a:'act', i:'warn', l:'2e waarschuwing'},
     {t:'say', x:'DOCENT: "Nog één keer en je gaat eruit."'},
     {t:'fx', a:'emote', i:'angry'}, {t:'say', x:'NOOR stopt, maar is boos.'},
     {t:'meter', rust:+20, rel:-20}, {t:'go', to:'endA'}],
@@ -559,32 +571,25 @@ function drawBattle(t){
   ell(tx+28, 116, 56, 12, '#b8d098'); ell(tx+28, 116, 49, 9, '#d0e4b0');
   ctx.drawImage(G.foe === 'al' ? BIG.al : BIG.noor, Math.round(fx), 6 - G.hop);
   ctx.drawImage(BIG.doc, Math.round(tx + G.lunge), 64);
-  if (G.icon && s>=1) { const pop = G.icon.p<0.15 ? 2 : 0; if (G.icon.who==='doc') drawIcon(G.icon.n, tx+44, 42-pop, 'l'); else drawIcon(G.icon.n, fx-24, 8-pop, 'r'); }
   if (G.foe === 'al' && s>=1) { const k = Math.floor(t/150)%2; [[152,10],[214,24],[156,46],[212,50]].forEach((p,i)=>{ if((i+k)%2){ R(p[0],p[1]-3,1,7,'#f8c830'); R(p[0]-3,p[1],7,1,'#f8c830'); } }); }
 }
 const FONT5 = {M:["10001","11011","10101","10001","10001"],E:["1111","1000","1110","1000","1111"],N:["1001","1101","1011","1001","1001"],
   D:["1110","1001","1001","1001","1110"],L:["1000","1000","1000","1000","1111"],C:["0111","1000","1000","1000","0111"],O:["0110","1001","1001","1001","0110"],G:["0111","1000","1011","1001","0111"]};
 function txt5(str,x,y,c){ for (const ch of str){ const g=FONT5[ch]; g.forEach((r,j)=>{ for(let i=0;i<r.length;i++) if(r[i]==='1') R(x+i,y+j,1,1,c); }); x+=g[0].length+1; } }
 
-const ICONS = {
-  eye:["..kkkkk..",".k.....k.","k..bbb..k","k..bkb..k","k..bbb..k",".k.....k.","..kkkkk.."],
-  talk:["kkkkkkkkk","k.......k","k.kkkkk.k","k.......k","k.kkk...k","kkkkkkkkk","..kk....."],
-  talk2:["kkkkk....","k...k....","kkkkk....","..k.kkkkk","....k...k","....kkkkk","......k.."],
-  warn:["..kkkkk..","..kyyyk..","..kyyyk..","..kyyyk..","..kyyyk..","..kyyyk..","..kkkkk.."],
-  door:["..kkkkk..","..kbbbk..","..kbbbk..","..kbbyk..","..kbbbk..","..kbbbk..","..kkkkk.."],
-  pause:[".........","..kk.kk..","..kk.kk..","..kk.kk..","..kk.kk..","..kk.kk..","........."],
-  excl:["....r....","....r....","....r....","....r....",".........","....r....","........."],
-  dots:[".........",".........",".........",".k..k..k.",".........",".........","........."],
-  angry:["..rrrrr..",".r.....r.","r.k...k.r","r..k.k..r","r.......r","r..kkk..r",".rk...kr."],
-  ok:["........g",".......g.","......g..","g....g...",".g..g....","..gg.....","........."]
-};
-const ICOL = {k:'#30303a', b:'#4878c8', y:'#f0c020', r:'#e03838', g:'#40a848'};
-function drawIcon(name,x,y,tail){
-  box(x,y,26,20,'#ffffff',OUT); R(x+1,y+1,24,1,'#ffffff');
-  if(tail==='l') { R(x+3,y+20,3,2,'#ffffff'); R(x+2,y+20,1,3,OUT); R(x+6,y+20,1,2,OUT); R(x+3,y+22,3,1,OUT); }
-  else { R(x+19,y+20,3,2,'#ffffff'); R(x+18,y+20,1,2,OUT); R(x+22,y+20,1,3,OUT); R(x+19,y+22,3,1,OUT); }
-  ICONS[name].forEach((r,j)=>{ for(let i=0;i<r.length;i++){ const c=ICOL[r[i]]; if(c) R(x+4+i*2,y+3+j*2,2,2,c); } });
-}
+const ICON = {};
+ICON.eye = mk(18,16,P=>{ P.ell(9,8,8,5,'#ffffff'); P.ell(9,8,3.6,3.6,'#4878c8'); P.ell(9,8,1.8,1.8,'#202030'); P.px(8,7,'#ffffff'); [3,6,9,12,15].forEach((x,i)=>P.px(x,i==2?1:2,'#30303a')); });
+ICON.talk = mk(18,16,P=>{ P.ell(9,7,8,6,'#5a9ae0'); P.rect(3,11,4,3,'#5a9ae0'); P.px(2,14,'#5a9ae0'); P.rect(5,5,9,1,'#ffffff'); P.rect(5,8,6,1,'#ffffff'); P.rect(4,4,3,1,'#8cc0f8'); });
+ICON.talk2 = mk(18,16,P=>{ P.ell(6.5,6,6,4.5,'#5a9ae0'); P.px(3,10,'#5a9ae0'); P.px(2,11,'#5a9ae0'); P.ell(11.5,10,6,4.5,'#f08848'); P.px(15,14,'#f08848'); [3,6,9].forEach(x=>P.px(x,6,'#ffffff')); [9,12,15].forEach(x=>P.px(x,10,'#ffffff')); });
+ICON.warn = mk(18,16,P=>{ P.rect(5,1,9,14,'#f8d030'); P.rect(6,2,2,12,'#fff4a0'); P.rect(12,2,2,13,'#d8a818'); });
+ICON.door = mk(18,16,P=>{ P.rect(3,1,10,14,'#b07840'); P.rect(4,2,8,5,'#c88c50'); P.rect(4,8,8,6,'#c88c50'); P.px(11,8,'#f8d040'); P.rect(13,7,3,1,'#e03838'); P.px(15,6,'#e03838'); P.px(15,8,'#e03838'); P.px(16,7,'#e03838'); });
+ICON.pause = mk(18,16,P=>{ P.ell(9,8,7.5,7.5,'#4878c8'); P.rect(6,4,2,8,'#ffffff'); P.rect(10,4,2,8,'#ffffff'); P.rect(4,4,1,3,'#78a8e8'); });
+ICON.excl = mk(18,16,P=>{ for(let k=0;k<8;k++){const a=k*Math.PI/4; P.rect(Math.round(9+Math.cos(a)*6)-1,Math.round(8+Math.sin(a)*6)-1,2,2,'#f8d040');} P.ell(9,8,5.5,5.5,'#f8d040'); P.rect(8,3,2,6,'#e03838'); P.rect(8,10,2,2,'#e03838'); });
+ICON.dots = mk(18,16,P=>{ P.ell(9,8,8,5,'#e4e8f0'); P.ell(5,6,3.5,3,'#e4e8f0'); P.ell(12,5,4,3,'#e4e8f0'); [4,8,12].forEach(x=>P.rect(x,8,2,2,'#606878')); });
+ICON.angry = mk(18,16,P=>{ P.ell(9,8,7.5,7.5,'#f06048'); P.ell(9,9,6,5,'#f48068'); P.px(5,5,'#30303a'); P.px(6,6,'#30303a'); P.px(13,5,'#30303a'); P.px(12,6,'#30303a'); P.rect(6,8,1,2,'#30303a'); P.rect(12,8,1,2,'#30303a'); P.rect(7,12,5,1,'#30303a'); P.px(6,13,'#30303a'); P.px(12,13,'#30303a'); });
+ICON.ok = mk(18,16,P=>{ P.ell(9,8,7.5,7.5,'#48b858'); P.ell(8,6,4,3,'#68d078'); [[4,8],[5,9],[6,10],[7,11],[8,10],[9,9],[10,8],[11,7],[12,6],[13,5]].forEach(([x,y])=>{P.rect(x,y,1,2,'#ffffff');}); });
+const ICON_URL = {}; for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL();
+const ICON_LABEL = {eye:'Oogcontact', talk:'Aanspreken', talk2:'Discussie', warn:'Waarschuwing', door:'Verwijderen', pause:'Les stil', excl:'Oh!', dots:'Zucht...', angry:'Boos', ok:'Oké'};
 function drawSky(t){
   // lucht
   ['#5c9ee8','#68a8ec','#76b2f0','#84bcf2','#92c6f4','#a0cef6','#acd6f8','#b8dcf8','#c4e2f8'].forEach((c,i)=>R(0,i*8,W,8,c));
@@ -723,6 +728,11 @@ function panel(){
 function idleVote(){ vote = null; document.body.classList.remove('voting'); if (db) db.ref(SESSION+'/state').set({open:false}); panel(); }
 
 /* ---------- EFFECTEN ---------- */
+async function bubble(id, st, sound){
+  const el = $(id); el.querySelector('img').src = ICON_URL[st.i]; el.querySelector('span').textContent = st.l || ICON_LABEL[st.i];
+  el.style.display = 'none'; void el.offsetWidth; el.style.display = 'flex'; sound();
+  await sleep(1300); el.style.display = 'none';
+}
 const FX = {
   wait: st => sleep(st.ms||500),
   talk: async () => { G.talk = true; snd.chatter(); await sleep(700); },
@@ -750,8 +760,8 @@ const FX = {
     await A(1500, () => { G.fx = () => { ctx.drawImage(cv,0,0,W,H,0,(Math.random()*8-4)|0,W,H); for(let k=0;k<6;k++) R(0,Math.random()*H|0,W,1,Math.random()<.5?0:3); }; });
     G.fx = null; $('rew').style.display='none';
   },
-  act: async st => { snd.select(); G.icon={who:'doc',n:st.i,p:0}; await A(1000,p=>{G.icon.p=p;}); G.icon=null; },
-  emote: async st => { snd.hop(); G.icon={who:'foe',n:st.i,p:0}; await A(1000,p=>{G.icon.p=p;}); G.icon=null; },
+  act: st => bubble('emoDoc', st, snd.select),
+  emote: st => bubble('emoFoe', st, snd.hop),
   react: async () => { snd.hop(); await A(400, p => { G.hop = Math.round(Math.sin(p*Math.PI*2)*4); }); G.hop=0; },
   lunge: async () => { snd.swoosh(); await A(350, p => { G.lunge = Math.round(Math.sin(p*Math.PI)*10); }); G.lunge=0; },
   shake: async () => { snd.noise(); screenEl.classList.add('shake'); await sleep(450); screenEl.classList.remove('shake'); },
@@ -808,7 +818,7 @@ function title(){
   runId++; vote=null; advanceFn=null; anim=null; G.fx=null; document.body.classList.remove('voting');
   Object.assign(G, {scene:'title', talk:false, exclaim:false, foe:'daan', slide:1, hop:0, lunge:0, rust:60, rel:80,
     daan:{x:DAAN_SEAT[0]+7, y:DAAN_SEAT[1]+3, vis:true, walking:false}, al:{x:214,y:10,vis:false}});
-  hideText(); $('menu').style.display='none'; showStats(false); meters();
+  hideText(); $('menu').style.display='none'; $('emoDoc').style.display=$('emoFoe').style.display='none'; showStats(false); meters();
   const b=$('big'); b.style.display='flex';
   b.innerHTML='<h1>MENDEL QUEST</h1><div class="start">▶ DRUK OP START</div>';
   if (db) db.ref(SESSION+'/state').set({open:false}).catch(()=>{});
