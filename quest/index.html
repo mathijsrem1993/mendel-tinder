@@ -187,7 +187,7 @@ const WLANG = () => ['Waarschuwing: "Dit is een waarschuwing. De volgende keer v
 const WBUB = () => ['Waarschuwing','2e waarschuwing','3e waarschuwing'][Math.min(G.warns,2)];
 const WSAY = () => ['DOCENT: "Dit is een waarschuwing. De volgende keer volgt er een consequentie."','DOCENT: "Dit is je tweede waarschuwing."','DOCENT: "Dit is je derde waarschuwing."'][Math.min(G.warns,2)];
 const WARN_OPT = go => ({l:WL, sub:WSUB, lang:WLANG, go});
-const NM = () => CUR().name, Nm = () => CUR().nm;
+const NM = () => CUR().name, Nm = () => CUR().nm, ZIJ = () => G.level===2 ? 'Hij' : 'Zij';
 const OPT_EYE = go => ({l:'NON-VERBAAL', sub:'oogcontact', lang:'Non-verbaal: oogcontact maken', go});
 const OPT_TALK = go => ({l:'AANSPREKEN', sub:'naam + verzoek', lang:()=>'Persoonlijk aanspreken: "'+Nm()+', ik wil dat je nu luistert."', go});
 const OPT_OUT = go => ({l:'VERWIJDEREN', sub:'eruit sturen', lang:'Uit de les verwijderen', go});
@@ -226,13 +226,13 @@ const SCRIPT = {
     {t:'meter', rust:+10, rel:-15}, {t:'go', to:'L1_r2pre'}],
   L1_remove: [
     {t:'say', x:'DOCENT wil NOOR uit de les verwijderen...'},
-    {t:'if', c:()=>G.rewinds===0, then:'L1_rewind', else:'L1_removeGo'}],
+    {t:'if', c:()=>G.rewinds===0 && G.warns===0, then:'L1_rewind', else:'L1_removeGo'}],
   L1_rewind: [
     {t:'say', x:'Wacht even... is dat echt nodig?'},
     {t:'fx', a:'rewind'}, {t:'set', f:()=>{G.rewinds++;}},
     {t:'say', x:'Opgeslagen spel geladen. Probeer het nog eens!'},
     {t:'goRound'}],
-  L1_removeGo: [{t:'fx', a:'act', i:'door'}, {t:'meter', rel:-40}, {t:'go', to:'endB'}],
+  L1_removeGo: [{t:'fx', a:'act', i:'door'}, {t:'meter', rust:+20, rel:-40}, {t:'go', to:'endB'}],
   L1_r2pre: [
     {t:'fx', a:'toClass'},
     {t:'say', x:'De klas gaat zelfstandig aan het werk. Het is rustig...'},
@@ -245,7 +245,9 @@ const SCRIPT = {
     {t:'go', to:'L1_r2'}],
   L1_r2: [{t:'menu', id:'L1_r2', q:'NOOR kletst tijdens het zelfstandig werken. Wat doet DOCENT?', o:[
     {l:'NABIJHEID', sub:'erbij gaan staan', lang:'Naar haar tafel lopen en daar blijven staan', go:'L1_r2a'},
-    OPT_TALK('L1_r2b'), WARN_OPT('L1_r2c'), OPT_OUT('L1_remove')]}],
+    {l:'AANSPREKEN', sub:'naam + verzoek', lang:'Persoonlijk aanspreken: "Noor, draai je even om? Je was bij opdracht 3."', go:'L1_r2b'},
+    {l:()=>G.warns>0?'NABLIJVEN':WL(), sub:()=>G.warns>0?'na de les':WSUB(), lang:()=>G.warns>0?'Laten nablijven: "Noor, jij blijft na de les."':WLANG(), go:'L1_r2c'},
+    OPT_OUT('L1_remove')]}],
   L1_r2a: [
     {t:'say', x:'DOCENT loopt rustig naar de tafel van NOOR...'},
     {t:'fx', a:'toClassTalk'},
@@ -261,7 +263,14 @@ const SCRIPT = {
     {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'ok', l:'Oké!'},
     {t:'say', x:'NOOR gaat weer aan het werk.'},
     {t:'meter', rust:+20}, {t:'go', to:'endA'}],
-  L1_r2c: [
+  L1_r2c: [{t:'if', c:()=>G.warns>0, then:'L1_nab', else:'L1_r2c1'}],
+  L1_nab: [
+    {t:'fx', a:'act', i:'clock', l:'Nablijven'},
+    {t:'say', x:'DOCENT: "Noor, jij blijft na de les."'},
+    {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'dots', l:'Oké...'},
+    {t:'say', x:'NOOR knikt en gaat aan het werk.'},
+    {t:'meter', rust:+20, rel:-10}, {t:'go', to:'nabFollow'}],
+  L1_r2c1: [
     {t:'fx', a:'act', i:'warn', l:WBUB},
     {t:'say', x:WSAY}, {t:'set', f:()=>{G.warns++;}},
     {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'dots', l:'Zucht...'},
@@ -283,7 +292,7 @@ const SCRIPT = {
   L2_r1: [{t:'menu', id:'L2_r1', q:'MILAN roept door de instructie heen. Wat doet DOCENT?', o:[
     OPT_EYE('L2_r1a'), OPT_TALK('L2_r1b'), WARN_OPT('L2_r1c'), OPT_OUT('L2_remove')]}],
   L2_r1a: [
-    {t:'say', x:'DOCENT kijkt MILAN aan.'}, {t:'fx', a:'act', i:'eye'},
+    {t:'say', x:'DOCENT kijkt MILAN aan.'}, {t:'fx', a:'act', i:'eye'}, {t:'set', f:()=>{G.last='eye';}},
     {t:'fx', a:'emote', i:'dots', l:'Grijns'},
     {t:'say', x:'MILAN grijnst en gaat gewoon door.'},
     {t:'meter', rust:-10}, {t:'go', to:'L2_r2pre'}],
@@ -308,10 +317,10 @@ const SCRIPT = {
     {t:'fx', a:'rewind'}, {t:'set', f:()=>{G.rewinds++;}},
     {t:'say', x:'Opgeslagen spel geladen. Probeer het nog eens!'},
     {t:'goRound'}],
-  L2_removeGo: [{t:'set', f:()=>{G.early = G.warns===0;}}, {t:'fx', a:'act', i:'door'}, {t:'meter', rel:-25}, {t:'go', to:'endB'}],
+  L2_removeGo: [{t:'set', f:()=>{G.early = G.warns===0;}}, {t:'fx', a:'act', i:'door'}, {t:'meter', rust:+25, rel:-25}, {t:'go', to:'endB'}],
   L2_r2pre: [
     {t:'fx', a:'toClass'},
-    {t:'say', x:'De instructie gaat verder...'},
+    {t:'say', x:()=>G.last==='eye' ? 'MILAN blijft doorgaan...' : 'De instructie gaat verder...'},
     {t:'fx', a:'talk'}, {t:'pose', p:'talk'},
     {t:'say', x:'...dan maakt MILAN een grap. Een paar leerlingen lachen.'},
     {t:'fx', a:'exclaim'},
@@ -323,7 +332,14 @@ const SCRIPT = {
     {l:'KORT & RUSTIG', sub:'grens + door', lang:'Kort en rustig: "Milan, wil je stoppen? Ga verder met de opdrachten."', go:'L2_r2a'},
     {l:'DISCUSSIE', sub:'in de les uitpraten', lang:'In discussie gaan over zijn gedrag', go:'L2_r2b'},
     WARN_OPT('L2_r2c'), OPT_OUT('L2_remove')]}],
-  L2_r2a: [
+  L2_r2a: [{t:'if', c:()=>G.warns>0, then:'L2_r2a_w', else:'L2_r2a1'}],
+  L2_r2a_w: [
+    {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
+    {t:'say', x:'DOCENT: "Milan, wil je stoppen? Ga verder met de opdrachten."'},
+    {t:'fx', a:'emote', i:'dots', l:'Grijns'},
+    {t:'say', x:'MILAN stopt even. De aangekondigde consequentie bleef uit, en dat merkt hij.'},
+    {t:'meter', rel:-5}, {t:'go', to:'L2_r3pre'}],
+  L2_r2a1: [
     {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
     {t:'say', x:'DOCENT: "Milan, wil je stoppen? Ga verder met de opdrachten."'},
     {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'dots', l:'Boeiend...'},
@@ -350,7 +366,7 @@ const SCRIPT = {
     {t:'pose', p:'quiet'},
     {t:'meter', rust:+5, rel:-10}, {t:'go', to:'L2_r3pre'}],
   L2_r3pre: [
-    {t:'say', x:'Even later...'},
+    {t:'say', x:'Tien minuten later...'},
     {t:'pose', p:'talk'}, {t:'fx', a:'emote', i:'angry', l:'Saai!'},
     {t:'say', x:'MILAN schuift zijn boek weg: "Deze les is echt saai."'},
     {t:'say', x:'Hij zegt het hardop, voor de hele klas.'},
@@ -361,7 +377,14 @@ const SCRIPT = {
     WARN_OPT('L2_r3b'),
     {l:'NABLIJVEN', sub:'na de les', lang:'Laten nablijven', go:'L2_r3c'},
     OPT_OUT('L2_r3d')]}],
-  L2_r3a: [
+  L2_r3a: [{t:'if', c:()=>G.warns>0, then:'L2_r3a_w', else:'L2_r3a1'}],
+  L2_r3a_w: [
+    {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
+    {t:'say', x:'DOCENT: "Dit bespreken we straks. Nu pak je je boek."'},
+    {t:'fx', a:'emote', i:'dots', l:'Pff...'},
+    {t:'say', x:'MILAN pakt zijn boek, maar na een paar minuten begint hij opnieuw.'},
+    {t:'meter', rust:-5}, {t:'go', to:'L2_r4'}],
+  L2_r3a1: [
     {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
     {t:'say', x:'DOCENT: "Dit bespreken we straks. Nu pak je je boek."'},
     {t:'fx', a:'wait', ms:500},
@@ -375,7 +398,7 @@ const SCRIPT = {
     {t:'fx', a:'emote', i:'dots', l:'Schouders'},
     {t:'say', x:'MILAN haalt zijn schouders op. Er is al eerder een consequentie aangekondigd.'},
     {t:'meter', rustTo:3, rel:-5}, {t:'go', to:'L2_r4'}],
-  L2_r4: [{t:'menu', id:'L2_r4', q:'De waarschuwingen werken niet meer. Wat doet DOCENT?', o:[
+  L2_r4: [{t:'menu', id:'L2_r4', q:'MILAN gaat door. De consequentie is al aangekondigd. Wat doet DOCENT?', o:[
     {l:'NABLIJVEN', sub:'na de les', lang:'Laten nablijven', go:'L2_r3c'},
     OPT_OUT('L2_r3d')]}],
   L2_r3b1: [
@@ -390,20 +413,20 @@ const SCRIPT = {
     {t:'fx', a:'emote', i:'angry', l:'Pff!'},
     {t:'say', x:'MILAN: "Serieus?" Hij is boos, maar werkt verder.'},
     {t:'pose', p:'quiet'},
-    {t:'meter', rust:+15, rel:-10}, {t:'go', to:'nabFollow'}],
+    {t:'meter', rust:+35, rel:-10}, {t:'go', to:'nabFollow'}],
   L2_r3d: [{t:'say', x:'DOCENT wil MILAN uit de les verwijderen.'}, {t:'go', to:'L2_removeGo'}],
 
   /* ================= NA DE LES ================= */
   nabFollow: [
     {t:'fx', a:'afterClass'},
-    {t:'say', x:'Na de les. Het lokaal is leeg, op MILAN na.'},
-    {t:'menu', id:'F_nab', q:'MILAN blijft na. Hoe pakt DOCENT dat aan?', o:[
+    {t:'say', x:()=>'Na de les. Het lokaal is leeg, op '+NM()+' na.'},
+    {t:'menu', id:'F_nab', q:()=>NM()+' blijft na. Hoe pakt DOCENT dat aan?', o:[
       {l:'HELE UUR WERKEN', sub:'alleen werken', lang:'Het hele uur laten werken', go:'F_nab_a'},
       {l:'WERK + GESPREK',  sub:'herstelgesprek', lang:'Laten werken, aan het einde een herstelgesprek', go:'F_nab_b'},
       {l:'GESPREK + MAIL',  sub:'afdelingsleider', lang:'Werken, herstelgesprek én een mail naar de afdelingsleider', go:'F_nab_c'},
       {l:'GESPREK + MENTOR',sub:'mentor inlichten', lang:'Werken, herstelgesprek én de mentor op de hoogte brengen', go:'F_nab_d'}]}],
-  F_nab_a: [{t:'set', f:()=>{G.nab='Hij heeft gewerkt, maar er is niets uitgesproken.';}}, {t:'say', x:'MILAN werkt een uur. Daarna gaat hij zonder iets te zeggen weg.'}, {t:'end', k:'N'}],
-  F_nab_b: [{t:'set', f:()=>{G.nab='Hij heeft gewerkt en jullie hebben het uitgepraat.';}}, {t:'say', x:'MILAN werkt. Aan het einde praten jullie rustig over wat er gebeurde.'}, {t:'end', k:'N'}],
+  F_nab_a: [{t:'set', f:()=>{G.nab=ZIJ()+' heeft gewerkt, maar er is niets uitgesproken.';}}, {t:'say', x:()=>NM()+' werkt een uur. Daarna gaat '+ZIJ().toLowerCase()+' zonder iets te zeggen weg.'}, {t:'end', k:'N'}],
+  F_nab_b: [{t:'set', f:()=>{G.nab=ZIJ()+' heeft gewerkt en jullie hebben het uitgepraat.';}}, {t:'say', x:()=>NM()+' werkt. Aan het einde praten jullie rustig over wat er gebeurde.'}, {t:'end', k:'N'}],
   F_nab_c: [{t:'set', f:()=>{G.nab='Jullie hebben het uitgepraat en de afdelingsleider is op de hoogte.';}}, {t:'say', x:'Na het herstelgesprek mailt DOCENT de afdelingsleider.'}, {t:'end', k:'N'}],
   F_nab_d: [{t:'set', f:()=>{G.nab='Jullie hebben het uitgepraat en de mentor is op de hoogte.';}}, {t:'say', x:'Na het herstelgesprek brengt DOCENT de mentor op de hoogte.'}, {t:'end', k:'N'}],
 
@@ -428,7 +451,7 @@ const SCRIPT = {
   /* ================= EINDES ================= */
   endA: [
     {t:'fx', a:'toClass'}, {t:'fx', a:'win'},
-    {t:'say', x:'Het wordt rustig in de klas. Iedereen werkt weer.'},
+    {t:'say', x:()=>G.rust>=50 ? 'Het wordt rustig in de klas. Iedereen werkt weer.' : NM()+' werkt weer, maar de klas is nog onrustig.'},
     {t:'end', k:'A'}],
   endB: [
     {t:'fx', a:'toClass'},
@@ -1017,7 +1040,7 @@ async function showCard(h, p){
 function showEnd(k){
   hideText(); setScene('end');
   const e = {h:'EINDE LEVEL '+G.level, p:[]};
-  if (k==='A') { e.p.push(Nm()+' werkt weer.'); if (G.rel < 50) e.p.push('...maar de relatie met '+Nm()+' heeft een deuk opgelopen.'); }
+  if (k==='A') { e.p.push(Nm()+' werkt weer.'); if (G.rust < 50) e.p.push('De klas is nog onrustig.'); if (G.rel < 50) e.p.push('...maar de relatie met '+Nm()+' heeft een deuk opgelopen.'); }
   if (k==='B') { e.p.push(Nm()+' is verwijderd.'); e.p.push('Consequentie: '+G.cons+', plus een herstelgesprek.');
     if (G.level===1) e.p.push('Was dit een goede inschatting?'); else if (G.early) e.p.push('Er was nog niet gewaarschuwd. Was het nodig?'); }
   if (k==='N') { e.p.push(Nm()+' is nagebleven.'); e.p.push(G.nab); }
