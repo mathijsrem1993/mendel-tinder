@@ -110,10 +110,16 @@ body.showqr #qrwrap{width:min(28vw,62vh)}
 #phone .hd{font-size:30px;font-weight:700;text-align:center;color:#f8d040;line-height:1.1;text-shadow:2px 0 #2a3a8a,-2px 0 #2a3a8a,0 2px #2a3a8a,0 -2px #2a3a8a,2px 2px #2a3a8a,-2px 2px #2a3a8a,2px -2px #2a3a8a,-2px -2px #2a3a8a}
 #phone .sub{font-size:15px;text-align:center;color:#8088a0;margin:8px 0 22px}
 #pbox{background:#fff;border:4px solid #a8c8e8;box-shadow:inset 0 0 0 3px #6890d0;border-radius:14px;padding:22px 18px}
-#pq{font-size:20px;line-height:1.35;margin-bottom:18px;font-weight:700}
-.pb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;font-size:19px;line-height:1.3;color:var(--ink);background:#fff4ec;border:3px solid #c86060;border-radius:12px;padding:14px;margin-bottom:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 0 #e8a898}
+#pq{display:none}
+#phone .sub{margin-bottom:18px}
+#pbtns{display:flex;flex-direction:column;gap:12px}
+.pb{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;text-align:left;font-family:inherit;color:var(--ink);background:#fff4ec;border:3px solid #c86060;border-radius:14px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 3px 0 #e8a898}
 .pb:active{transform:translateY(2px);box-shadow:0 1px 0 #e8a898}
-.pb b{flex:none;display:grid;place-items:center;width:32px;height:32px;background:#e05030;color:#fff;border-radius:8px}
+.pb b{flex:none;display:grid;place-items:center;width:40px;height:40px;background:#e05030;color:#fff;border-radius:10px;font-size:18px}
+.pb .pl{display:block;font-size:21px;font-weight:700;line-height:1.15;letter-spacing:.5px}
+.pb .px{display:block;font-size:15px;line-height:1.3;color:#7a6a68;margin-top:4px}
+#pbox.open{background:transparent;border:0;box-shadow:none;padding:0}
+#pmsg b{font-size:24px;color:#2f8a48}
 #pmsg{font-size:19px;line-height:1.5;text-align:center}
 #pmsg .bl{animation:blink 1s steps(1) infinite}
 </style>
@@ -440,8 +446,9 @@ if (PHONE) {
   document.getElementById('wrap').style.display = 'none';
   document.getElementById('phone').style.display = 'block';
   const pq = document.getElementById('pq'), pb = document.getElementById('pbtns'), pm = document.getElementById('pmsg');
-  const wait = () => { pq.textContent=''; pb.innerHTML=''; pm.innerHTML = 'Kijk naar het grote scherm.<br><br><span class="bl">Wacht op de volgende keuze...</span>'; };
-  const done = () => { pq.textContent=''; pb.innerHTML=''; pm.innerHTML = '<b>Gestemd!</b><br><br>Kijk naar het grote scherm.'; };
+  const box = document.getElementById('pbox');
+  const wait = () => { box.classList.remove('open'); pb.innerHTML=''; pm.innerHTML = 'Kijk naar het grote scherm.<br><br><span class="bl">Wacht op de volgende keuze...</span>'; };
+  const done = (lbl) => { box.classList.remove('open'); pb.innerHTML=''; pm.innerHTML = '<b>Gestemd!</b><br>' + (lbl ? '<br>Jouw keuze: ' + lbl.replace(/[<>&]/g,'') + '<br>' : '') + '<br>Kijk naar het grote scherm.'; };
   wait();
   if (!db) { pm.textContent = 'Geen verbinding. Herlaad de pagina.'; }
   else {
@@ -449,17 +456,21 @@ if (PHONE) {
     db.ref(SESSION + '/state').on('value', snap => {
       const s = snap.val();
       if (!s || !s.open) return wait();
-      let voted = false; try { voted = !!localStorage.getItem('v_' + s.key); } catch(e) {}
-      if (voted) return done();
-      pq.textContent = s.q; pm.innerHTML = ''; pb.innerHTML = '';
-      (s.options || []).forEach((txt, i) => {
+      let voted = null; try { voted = localStorage.getItem('v_' + s.key); } catch(e) {}
+      if (voted) return done(voted === '1' ? '' : voted);
+      box.classList.add('open'); pm.innerHTML = ''; pb.innerHTML = '';
+      (s.options || []).forEach((o, i) => {
+        const lbl = typeof o === 'string' ? o : o.l, ex = typeof o === 'string' ? '' : (o.x || '');
         const b = document.createElement('button'); b.className = 'pb';
-        b.innerHTML = '<b>' + (i+1) + '</b>'; const sp = document.createElement('span'); sp.textContent = txt; b.appendChild(sp);
+        b.innerHTML = '<b>' + (i+1) + '</b>';
+        const t = document.createElement('span'); const l = document.createElement('span'); l.className='pl'; l.textContent = lbl; t.appendChild(l);
+        if (ex) { const x = document.createElement('span'); x.className='px'; x.textContent = ex; t.appendChild(x); }
+        b.appendChild(t);
         b.onclick = () => {
-          try { if (localStorage.getItem('v_' + s.key)) return; localStorage.setItem('v_' + s.key, '1'); } catch(e) {}
+          try { if (localStorage.getItem('v_' + s.key)) return; localStorage.setItem('v_' + s.key, lbl); } catch(e) {}
           db.ref(SESSION + '/votes/' + s.key + '/' + i).transaction(v => (v||0) + 1);
           if (navigator.vibrate) navigator.vibrate(40);
-          done();
+          done(lbl);
         };
         pb.appendChild(b);
       });
@@ -840,6 +851,7 @@ function hideText(){ $('tbox').style.display='none'; }
 /* ---------- STEMMEN ---------- */
 let vote = null;
 let online = 0, connected = false;
+function PEX(o){ const t = o.lang || ''; const i = t.indexOf(':'); let x = i>=0 ? t.slice(i+1).trim() : t; if (x.toUpperCase() === (o.l||'').toUpperCase()) x = ''; return x; }
 function openVote(st0){
   const st = Object.assign({}, st0, {q: X(st0.q), o: st0.o.map(o => ({l:X(o.l), sub:X(o.sub), lang:X(o.lang), go:o.go}))});
   return new Promise(res => {
@@ -849,7 +861,7 @@ function openVote(st0){
     const g = $('mgrid'); g.innerHTML='';
     st.o.forEach((o,i) => { const d=document.createElement('div'); d.className='opt'+(i===0?' on':''); d.innerHTML='<span class="cur">▶</span><span class="n">'+(i+1)+'</span> '+o.l+'<div class="sub">'+(o.sub||'')+'</div><div class="trk"><div class="fil"></div></div>'; g.appendChild(d); });
     if (db) {
-      db.ref(SESSION+'/state').set({key, open:true, q:st.q, options:st.o.map(o=>o.lang)}).catch(()=>{ connected=false; panel(); });
+      db.ref(SESSION+'/state').set({key, open:true, q:st.q, options:st.o.map(o=>({l:o.l, x:PEX(o)}))}).catch(()=>{ connected=false; panel(); });
       vote.ref = db.ref(SESSION+'/votes/'+key);
       vote.ref.on('value', s => { const v=s.val()||{}; if (vote) vote.counts=[0,1,2,3].map(i=>v[i]||0); bars(); });
     }
@@ -1069,7 +1081,7 @@ if (!PHONE) {
     if (k==='f'||k==='F') { if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); return; }
     if (k==='r'||k==='R') { title(); return; }
     if (k==='l'||k==='L') { title(); start(2); return; }
-    if (k==='q'||k==='Q') { $('qrwrap').classList.toggle('big'); return; }
+    if (k==='q'||k==='Q') { document.body.classList.toggle('showqr'); panel(); return; }
     if (vote && !vote.picked) {
       if (k>='1' && k<='4') { pick(+k-1); return; }
       if (k==='ArrowLeft'||k==='ArrowUp') { moveCursor(-1); return; }
@@ -1085,7 +1097,8 @@ if (!PHONE) {
   });
   screenEl.addEventListener('click', () => { ac(); if (G.scene==='title') return start(); if (vote && !vote.picked) return; if (advanceFn) advanceFn(); });
 
-  const stemUrl = location.href.split('#')[0].split('?')[0] + '?stem';
+  const LIVE = 'https://mathijsrem1993.github.io/mendel-tinder/quest/';
+  const stemUrl = (location.hostname.endsWith('github.io') ? location.href.split('#')[0].split('?')[0] : LIVE) + '?stem';
   $('url').textContent = stemUrl.replace(/^https?:\/\//,'');
   try { new QRCode($('qr'), {text:stemUrl, width:512, height:512, colorDark:'#1c2236', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); } catch(e) { $('qr').textContent=''; }
   if (db) {
