@@ -16,9 +16,10 @@
    LAYOUT: spelscherm links, stempaneel rechts */
 @font-face{font-family:'Pix';src:url('https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5/files/pixelify-sans-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:block}
 @font-face{font-family:'Pix';src:url('https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5/files/pixelify-sans-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:block}
+@font-face{font-family:'Dig';src:url('https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5/files/press-start-2p-latin-400-normal.woff2') format('woff2');font-display:block;unicode-range:U+0030-0039;size-adjust:70%}
 :root{--px:4px;--ink:#404048;--blue:#6890d0;--red:#e03838}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#1c2236;color:#fff;font-family:'Pix',monospace;overflow:hidden}
+html,body{height:100%;background:#1c2236;color:#fff;font-family:'Dig','Pix',monospace;font-synthesis:none;overflow:hidden}
 body.phone{overflow:auto;background:#f4f0e6;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
@@ -173,11 +174,11 @@ const PHONE = new URLSearchParams(location.search).has('stem');
    SPELBOOM: hier staan alle teksten en keuzes
    ===================================================== */
 const WN = () => ['eerste','tweede','laatste'][Math.min(G.warns,2)];
-const WL = () => ['WAARSCHUWING','2E WAARSCHUWING','LAATSTE KANS'][Math.min(G.warns,2)];
-const WSUB = () => ['met gevolg','met gevolg','daarna eruit'][Math.min(G.warns,2)];
-const WLANG = () => ['Waarschuwing: "Dit is een waarschuwing. De volgende keer volgt er een consequentie."','Tweede waarschuwing: "Nog één keer en je gaat eruit."','Laatste waarschuwing: "Dit is je laatste kans."'][Math.min(G.warns,2)];
-const WBUB = () => ['1e waarschuwing','2e waarschuwing','Laatste kans'][Math.min(G.warns,2)];
-const WSAY = () => ['DOCENT: "Dit is een waarschuwing. De volgende keer volgt er een consequentie."','DOCENT: "Dit is je tweede waarschuwing. Nog één keer en je gaat eruit."','DOCENT: "Dit is je laatste kans."'][Math.min(G.warns,2)];
+const WL = () => ['WAARSCHUWING','2E WAARSCHUWING','3E WAARSCHUWING'][Math.min(G.warns,2)];
+const WSUB = () => ['met gevolg','nog een keer','nog een keer'][Math.min(G.warns,2)];
+const WLANG = () => ['Waarschuwing: "Dit is een waarschuwing. De volgende keer volgt er een consequentie."','Nog een waarschuwing: "Dit is je tweede waarschuwing."','Nog een waarschuwing: "Dit is je derde waarschuwing."'][Math.min(G.warns,2)];
+const WBUB = () => ['Waarschuwing','2e waarschuwing','3e waarschuwing'][Math.min(G.warns,2)];
+const WSAY = () => ['DOCENT: "Dit is een waarschuwing. De volgende keer volgt er een consequentie."','DOCENT: "Dit is je tweede waarschuwing."','DOCENT: "Dit is je derde waarschuwing."'][Math.min(G.warns,2)];
 const WARN_OPT = go => ({l:WL, sub:WSUB, lang:WLANG, go});
 const NM = () => CUR().name, Nm = () => CUR().nm;
 const OPT_EYE = go => ({l:'NON-VERBAAL', sub:'oogcontact', lang:'Non-verbaal: oogcontact maken', go});
@@ -191,11 +192,11 @@ const SCRIPT = {
     {t:'scene', s:'class'},
     {t:'say', x:'Dinsdag, het 3e uur. DOCENT start met de instructie.'},
     {t:'fx', a:'talk'},
-    {t:'say', x:'Achterin kletst NOOR met haar buurvrouw...'},
+    {t:'say', x:'Rechts in de klas kletst NOOR met haar buurvrouw...'},
     {t:'fx', a:'exclaim'},
     {t:'fx', a:'transition'},
-    {t:'meter', rust:-10},
     {t:'say', x:'NOOR is met iets anders bezig dan de instructie.'},
+    {t:'meter', rust:-10},
     {t:'go', to:'L1_r1'}],
   L1_r1: [{t:'menu', id:'L1_r1', q:'NOOR kletst tijdens de instructie. Wat doet DOCENT?', o:[
     OPT_EYE('L1_r1a'), OPT_TALK('L1_r1b'), WARN_OPT('L1_r1c'), OPT_OUT('L1_remove')]}],
@@ -229,11 +230,11 @@ const SCRIPT = {
     {t:'fx', a:'toClass'},
     {t:'say', x:'De klas gaat zelfstandig aan het werk. Het is rustig...'},
     {t:'fx', a:'talk'}, {t:'pose', p:'talk'},
-    {t:'say', x:'...tot NOOR zich omdraait naar de leerling voor haar.'},
+    {t:'say', x:'...tot NOOR zich omdraait naar de leerling achter haar.'},
     {t:'fx', a:'exclaim'},
     {t:'fx', a:'transition'},
-    {t:'meter', rust:-10},
     {t:'say', x:'NOOR werkt niet meer aan haar opdracht.'},
+    {t:'meter', rust:-10},
     {t:'go', to:'L1_r2'}],
   L1_r2: [{t:'menu', id:'L1_r2', q:'NOOR kletst tijdens het zelfstandig werken. Wat doet DOCENT?', o:[
     {l:'NABIJHEID', sub:'erbij gaan staan', lang:'Naar haar tafel lopen en daar blijven staan', go:'L1_r2a'},
@@ -246,7 +247,7 @@ const SCRIPT = {
     {t:'fx', a:'toBattle'},
     {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'ok', l:'Oké!'},
     {t:'say', x:'NOOR draait zich om en pakt haar werk weer op.'},
-    {t:'meter', rust:+20, rel:+5}, {t:'go', to:'endA'}],
+    {t:'meter', rust:+20}, {t:'go', to:'endA'}],
   L1_r2b: [
     {t:'fx', a:'act', i:'talk'},
     {t:'say', x:'DOCENT: "Noor, draai je even om? Je was bij opdracht 3."'},
@@ -266,11 +267,11 @@ const SCRIPT = {
     {t:'scene', s:'class'},
     {t:'say', x:'Donderdag, het 7e uur. DOCENT start met de instructie.'},
     {t:'fx', a:'talk'},
-    {t:'say', x:'Achterin roept MILAN iets naar een klasgenoot...'},
+    {t:'say', x:'Midden in de klas roept MILAN iets naar een klasgenoot...'},
     {t:'fx', a:'exclaim'},
     {t:'fx', a:'transition'},
-    {t:'meter', rust:-15},
     {t:'say', x:'MILAN roept door de instructie heen.'},
+    {t:'meter', rust:-15},
     {t:'go', to:'L2_r1'}],
   L2_r1: [{t:'menu', id:'L2_r1', q:'MILAN roept door de instructie heen. Wat doet DOCENT?', o:[
     OPT_EYE('L2_r1a'), OPT_TALK('L2_r1b'), WARN_OPT('L2_r1c'), OPT_OUT('L2_remove')]}],
@@ -308,16 +309,16 @@ const SCRIPT = {
     {t:'say', x:'...dan maakt MILAN een grap. Een paar leerlingen lachen.'},
     {t:'fx', a:'exclaim'},
     {t:'fx', a:'transition'},
-    {t:'meter', rust:-15},
     {t:'say', x:'MILAN trekt de aandacht van de klas naar zich toe.'},
+    {t:'meter', rust:-15},
     {t:'go', to:'L2_r2'}],
   L2_r2: [{t:'menu', id:'L2_r2', q:'MILAN haalt de klas erbij. Wat doet DOCENT?', o:[
-    {l:'KORT & RUSTIG', sub:'grens + door', lang:'Kort en rustig: "Milan, stop nu. Je bent bij opdracht 1."', go:'L2_r2a'},
+    {l:'KORT & RUSTIG', sub:'grens + door', lang:'Kort en rustig: "Milan, wil je stoppen? Ga verder met de opdrachten."', go:'L2_r2a'},
     {l:'DISCUSSIE', sub:'in de les uitpraten', lang:'In discussie gaan over zijn gedrag', go:'L2_r2b'},
     WARN_OPT('L2_r2c'), OPT_OUT('L2_remove')]}],
   L2_r2a: [
     {t:'fx', a:'act', i:'talk', l:'Kort & rustig'},
-    {t:'say', x:'DOCENT: "Milan, stop nu. Je bent bij opdracht 1."'},
+    {t:'say', x:'DOCENT: "Milan, wil je stoppen? Ga verder met de opdrachten."'},
     {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'dots', l:'Boeiend...'},
     {t:'say', x:'MILAN stopt, maar mompelt iets.'},
     {t:'meter', rust:+10, rel:-5}, {t:'go', to:'L2_r3pre'}],
@@ -327,7 +328,14 @@ const SCRIPT = {
     {t:'say', x:'MILAN: "Waarom ik? Iedereen praat!"'},
     {t:'say', x:'De klas kijkt mee. MILAN heeft publiek.'},
     {t:'meter', rust:-15, rel:-5}, {t:'go', to:'L2_r3pre'}],
-  L2_r2c: [
+  L2_r2c: [{t:'if', c:()=>G.warns>0, then:'L2_warnAgain2', else:'L2_r2c1'}],
+  L2_warnAgain2: [
+    {t:'fx', a:'act', i:'warn', l:WBUB},
+    {t:'say', x:WSAY}, {t:'set', f:()=>{G.warns++;}},
+    {t:'fx', a:'emote', i:'dots', l:'Schouders'},
+    {t:'say', x:'MILAN haalt zijn schouders op. De consequentie bleef uit, dus hij gaat gewoon door.'},
+    {t:'meter', rustTo:3, rel:-5}, {t:'go', to:'L2_r3pre'}],
+  L2_r2c1: [
     {t:'fx', a:'act', i:'warn', l:WBUB},
     {t:'say', x:WSAY}, {t:'set', f:()=>{G.warns++;}},
     {t:'fx', a:'emote', i:'angry', l:'Serieus?!'},
@@ -353,7 +361,17 @@ const SCRIPT = {
     {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'ok', l:'Oké...'},
     {t:'say', x:'MILAN zucht, maar pakt zijn boek.'},
     {t:'meter', rust:+25, rel:+5}, {t:'go', to:'endA'}],
-  L2_r3b: [
+  L2_r3b: [{t:'if', c:()=>G.warns>0, then:'L2_warnAgain3', else:'L2_r3b1'}],
+  L2_warnAgain3: [
+    {t:'fx', a:'act', i:'warn', l:WBUB},
+    {t:'say', x:WSAY}, {t:'set', f:()=>{G.warns++;}},
+    {t:'fx', a:'emote', i:'dots', l:'Schouders'},
+    {t:'say', x:'MILAN haalt zijn schouders op. Er is al eerder een consequentie aangekondigd.'},
+    {t:'meter', rustTo:3, rel:-5}, {t:'go', to:'L2_r4'}],
+  L2_r4: [{t:'menu', id:'L2_r4', q:'De waarschuwingen werken niet meer. Wat doet DOCENT?', o:[
+    {l:'NABLIJVEN', sub:'na de les', lang:'Laten nablijven', go:'L2_r3c'},
+    OPT_OUT('L2_r3d')]}],
+  L2_r3b1: [
     {t:'fx', a:'act', i:'warn', l:WBUB},
     {t:'say', x:WSAY}, {t:'set', f:()=>{G.warns++;}},
     {t:'pose', p:'quiet'}, {t:'fx', a:'emote', i:'angry', l:'Pff!'},
@@ -390,14 +408,14 @@ const SCRIPT = {
     {t:'say', x:'Samen bepalen jullie wat een passende consequentie is.'},
     {t:'say', x:()=>'Een herstelgesprek met '+NM()+' komt er hoe dan ook.'},
     {t:'menu', id:'F_rem', q:()=>'Welke consequentie krijgt '+NM()+', naast het herstelgesprek?', o:[
-      {l:'1 UUR NABLIJVEN', sub:'na schooltijd', lang:'Een uur nablijven', go:'F_rem_a'},
-      {l:'STRAFWERK',       sub:'extra opdracht', lang:'Strafwerk', go:'F_rem_b'},
+      {l:'CORVEE',          sub:'helpen op school', lang:'Corvee', go:'F_rem_a'},
+      {l:'1 UUR NABLIJVEN', sub:'na schooltijd', lang:'Een uur nablijven', go:'F_rem_b'},
       {l:'2 UUR NABLIJVEN', sub:'na schooltijd', lang:'Twee uur nablijven', go:'F_rem_c'},
-      {l:'CORVEE',          sub:'helpen op school', lang:'Corvee', go:'F_rem_d'}]}],
-  F_rem_a: [{t:'set', f:()=>{G.cons='een uur nablijven';}}, {t:'go', to:'F_rem_end'}],
-  F_rem_b: [{t:'set', f:()=>{G.cons='strafwerk';}}, {t:'go', to:'F_rem_end'}],
+      {l:'OUDERGESPREK',    sub:'ouders erbij', lang:'Gesprek met de ouders erbij', go:'F_rem_d'}]}],
+  F_rem_a: [{t:'set', f:()=>{G.cons='corvee';}}, {t:'go', to:'F_rem_end'}],
+  F_rem_b: [{t:'set', f:()=>{G.cons='een uur nablijven';}}, {t:'go', to:'F_rem_end'}],
   F_rem_c: [{t:'set', f:()=>{G.cons='twee uur nablijven';}}, {t:'go', to:'F_rem_end'}],
-  F_rem_d: [{t:'set', f:()=>{G.cons='corvee';}}, {t:'go', to:'F_rem_end'}],
+  F_rem_d: [{t:'set', f:()=>{G.cons='een gesprek met de ouders';}}, {t:'go', to:'F_rem_end'}],
   F_rem_end: [{t:'say', x:()=>'Afgesproken: '+G.cons+'. Het herstelgesprek wordt ingepland.'}, {t:'end', k:'B'}],
 
   /* ================= EINDES ================= */
@@ -645,9 +663,11 @@ const HAIR = [['#2a2a30','#4a4a58'],['#8a5028','#b87840'],['#e8c050','#f8e088'],
 const SHIRT = [['#4878c8','#3058a0'],['#58b858','#3a8a3a'],['#f0c040','#c89828'],['#9868c8','#7048a0'],['#e87898','#c05878'],['#48b8c0','#30888e']];
 const COLS = [30,78,126,174], ROWS = [50,72,94];
 const SEATS = [];
-ROWS.forEach((y,r)=>COLS.forEach((x,c)=>{ if(!(r===2&&c===3)) SEATS.push([x,y,(r*4+c)%6,(r*3+c*2+1)%6]); }));
-const DAAN_SEAT = [174,94];
-const STU_PAL = SEATS.map(s => pal({'2':HAIR[s[2]][0], h:HAIR[s[2]][1], '1':SHIRT[s[3]][0], d:SHIRT[s[3]][1]}));
+ROWS.forEach((y,r)=>COLS.forEach((x,c)=>{ SEATS.push([x,y,(r*4+c)%6,(r*3+c*2+1)%6]); }));
+const SEAT_OF = {1:[174,72], 2:[126,72]};
+const PSEAT = () => SEAT_OF[(typeof G!=='undefined' && G.level) || 1];
+const DAAN_SEAT = SEAT_OF[1];
+const STU_PAL = SEATS.map(s => (s[0]===174&&s[1]===94) ? pal({'2':HAIR[s[2]][0], h:HAIR[s[2]][1], '1':SHIRT[4][0], d:SHIRT[4][1]}) : pal({'2':HAIR[s[2]][0], h:HAIR[s[2]][1], '1':SHIRT[s[3]][0], d:SHIRT[s[3]][1]}));
 
 // marmoleumvloer (vaste willekeur, eenmalig getekend)
 const FLOOR = document.createElement('canvas'); FLOOR.width = W; FLOOR.height = H;
@@ -695,8 +715,8 @@ function drawClass(t){
   if (G.exclaim) { const x=G.teacher.x+4, y=G.teacher.y-14; box(x,y,9,12,'#f8f8f8',OUT); R(x+4,y+2,1,5,'#e03838'); R(x+4,y+8,1,2,'#e03838'); }
   // leerlingen achter tafels
   const desk = (x,y) => { R(x,y,30,8,'#7a4a20'); R(x+1,y+1,28,5,'#f0c888'); R(x+1,y+6,28,1,'#c89050'); R(x+3,y+2,8,3,'#f8f8f8'); };
-  SEATS.forEach((s,i) => { desk(s[0],s[1]); if (!G.empty) spr(SP.stuO, s[0]+7, s[1]+3, 1, STU_PAL[i]); });
-  desk(DAAN_SEAT[0],DAAN_SEAT[1]);
+  const ps = PSEAT();
+  SEATS.forEach((s,i) => { desk(s[0],s[1]); if (!G.empty && !(s[0]===ps[0] && s[1]===ps[1])) spr(SP.stuO, s[0]+7, s[1]+3, 1, STU_PAL[i]); });
   if (G.daan.vis) { const c = CUR(); spr(G.daan.walking ? c.walk : c.sit, G.daan.x, G.daan.y, 1, c.pal); }
   if (G.al.vis) spr(SP.walkO, G.al.x, G.al.y, 1, PAL.alO);
   if (G.talk && G.daan.vis && !G.daan.walking) {
@@ -861,6 +881,7 @@ function pick(i){
     if (tot && vote.counts.filter(c=>c===mx).length > 1) { $('vtot').textContent = 'Gelijkspel! Kies met 1-4.'; $('mq').textContent = 'Gelijkspel! Kies met 1-4.'; snd.alert(); return; }
     i = tot ? vote.counts.indexOf(mx) : vote.cursor;
   }
+  if (i >= vote.st.o.length) return;
   vote.picked = true; vote.choice = i; vote.cursor = i; markCursor(); snd.select();
   document.querySelectorAll('#mgrid .opt')[i].classList.add('win');
   if (db) db.ref(SESSION+'/state').update({open:false});
@@ -883,10 +904,10 @@ async function bubble(id, st, sound){
 }
 const FX = {
   toClassTalk: async () => { hideText(); showStats(false); G.fx = () => R(0,0,W,H,3); await sleep(180); setScene('class'); G.fx=null; G.talk=true; await sleep(250); },
-  teacherToNoor: async () => { await walk(G.teacher, [[G.teacher.x,40],[206,40],[206,84]], 20); G.talk=false; snd.alert(); await sleep(400); },
+  teacherToNoor: async () => { await walk(G.teacher, [[G.teacher.x,40],[206,40],[206,64]], 20); G.talk=false; snd.alert(); await sleep(400); },
   toBattle: async () => { hideText(); G.fx = () => R(0,0,W,H,3); await sleep(200); G.fx=null; G.foe='stu'; G.slide=1; setScene('battle'); showStats(true); await sleep(200); },
   afterClass: async () => { hideText(); showStats(false); G.talk=false; $('rew').textContent='Na de les...'; $('rew').style.display='flex'; G.fx = () => R(0,0,W,H,3); await sleep(1600);
-    G.empty=true; G.teacher={x:46,y:16}; G.al.vis=false; if (G.daan.vis) { G.daan.walking=false; G.daan.x=DAAN_SEAT[0]+7; G.daan.y=DAAN_SEAT[1]+3; }
+    G.empty=true; G.teacher={x:46,y:16}; G.al.vis=false; if (G.daan.vis) { G.daan.walking=false; G.daan.x=PSEAT()[0]+7; G.daan.y=PSEAT()[1]+3; }
     setScene('class'); G.fx=null; $('rew').style.display='none'; $('rew').textContent='◀◀'; await sleep(300); },
   alToDesk: async () => { snd.door(); G.al = {x:214, y:10, vis:true}; await walk(G.al, [[206,28],[86,28],[78,20]], 20); snd.alert(); await sleep(400); },
   wait: st => sleep(st.ms||500),
@@ -923,7 +944,7 @@ const FX = {
   win: async () => { snd.win(); await sleep(300); },
   daanOut: async () => {
     hideText(); G.talk=false; G.daan.walking = true;
-    await walk(G.daan, [[206, G.daan.y],[206,28],[214,14]], 22);
+    const ax = G.level===2 ? 158 : 206; await walk(G.daan, [[ax, G.daan.y],[ax,28],[206,28],[214,14]], 22);
     G.daan.vis = false; snd.door(); await sleep(300);
   },
   alIn: async () => {
@@ -959,8 +980,8 @@ async function run(id){
     else if (st.t==='fx') await FX[st.a](Object.assign({}, st, {l: X(st.l)}));
     else if (st.t==='pose') G.pose = st.p;
     else if (st.t==='set') st.f();
-    else if (st.t==='meter') { hideText(); if(st.rust) G.rust=Math.max(0,Math.min(100,G.rust+st.rust)); if(st.rel) G.rel=Math.max(0,Math.min(100,G.rel+st.rel)); meters(); if((st.rust||0)+(st.rel||0)<0) snd.down(); else snd.up(); await sleep(2500);
-      const m=[]; if(st.rust>0) m.push('Er komt meer rust in de klas.'); if(st.rust<0) m.push('De onrust in de klas neemt toe.'); if(st.rel>0) m.push('De relatie met '+NM()+' wordt sterker.'); if(st.rel<0) m.push('De relatie met '+NM()+' krijgt een deuk.');
+    else if (st.t==='meter') { hideText(); const r0=G.rust; if(st.rust) G.rust=Math.max(2,Math.min(100,G.rust+st.rust)); if(st.rustTo!==undefined) G.rust=st.rustTo; const dR=G.rust-r0; if(st.rel) G.rel=Math.max(0,Math.min(100,G.rel+st.rel)); meters(); if(dR+(st.rel||0)<0) snd.down(); else snd.up(); await sleep(1300);
+      const m=[]; if(dR>0) m.push('Er komt meer rust in de klas.'); if(dR<0) m.push(G.rust<=3 ? 'Er is bijna geen rust meer in de klas.' : 'De onrust in de klas neemt toe.'); if(st.rel>0) m.push('De relatie met '+NM()+' wordt sterker.'); if(st.rel<0) m.push('De relatie met '+NM()+' krijgt een deuk.');
       if (my===runId) await say(m.join(' ')); }
     else if (st.t==='if') { if (my===runId) return run(st.c() ? st.then : st.else); return; }
     else if (st.t==='goRound') { if (my===runId) return run(G.round); return; }
@@ -997,7 +1018,7 @@ function showEnd(k){
 function setLevel(n){
   const L = n===1 ? {rust:75, rel:100} : {rust:65, rel:80};
   Object.assign(G, {level:n, foe:'stu', slide:1, hop:0, lunge:0, talk:false, exclaim:false, warns:0, rewinds:0, last:null, round:null, early:false, pose:'talk',
-    rust:L.rust, rel:L.rel, empty:false, cons:'', nab:'', teacher:{x:112,y:26}, daan:{x:DAAN_SEAT[0]+7, y:DAAN_SEAT[1]+3, vis:true, walking:false}, al:{x:214,y:10,vis:false}});
+    rust:L.rust, rel:L.rel, empty:false, cons:'', nab:'', teacher:{x:112,y:26}, daan:{x:SEAT_OF[n][0]+7, y:SEAT_OF[n][1]+3, vis:true, walking:false}, al:{x:214,y:10,vis:false}});
   meters();
 }
 function title(){
