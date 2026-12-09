@@ -1120,8 +1120,8 @@ if (!PHONE) {
   });
   screenEl.addEventListener('click', () => { ac(); if (G.scene==='title') return start(); if (vote && !vote.picked) return; if (advanceFn) advanceFn(); });
 
-  const LIVE = 'https://mathijsrem1993.github.io/mendel-tinder/quest/';
-  const stemUrl = (location.hostname.endsWith('github.io') ? location.href.split('#')[0].split('?')[0] : LIVE) + '?stem';
+  const LIVE = 'https://quest.mathijsrem.nl/';
+  const stemUrl = (/github\.io$|mathijsrem\.nl$/.test(location.hostname) ? location.href.split('#')[0].split('?')[0] : LIVE) + '?stem';
   $('url').textContent = stemUrl.replace(/^https?:\/\//,'');
   try { new QRCode($('qr'), {text:stemUrl, width:512, height:512, colorDark:'#1c2236', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); } catch(e) { $('qr').textContent=''; }
   if (db) {
