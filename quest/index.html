@@ -86,8 +86,9 @@ body.phone{overflow:auto;background:#f4f0e6;color:var(--ink)}
 #panel{width:min(28vw,560px);height:88vh;display:flex;flex-direction:column;gap:1.8vh;overflow:hidden}
 #panel h3{font-size:3.4vh;font-weight:700;color:#f8d040;line-height:1.2}
 #qrwrap{background:#fff;padding:1.4vh;border-radius:1.4vh;align-self:flex-start;width:min(26vw,44vh);transition:width .4s;box-shadow:0 .6vh 0 #d8b058}
-body.voting #qrwrap{width:17vh}
-body.voting #ph,body.voting #url{display:none}
+#qrwrap,#ph,#url{display:none}
+body.showqr #qrwrap,body.showqr #ph,body.showqr #url{display:block}
+body.showqr #qrwrap{width:min(28vw,62vh)}
 #qrwrap.big{width:min(28vw,80vh)!important}
 #qr img,#qr canvas{display:block;width:100%!important;height:auto!important}
 #url{font-size:1.8vh;color:#a8acd8;word-break:break-all;line-height:1.4}
@@ -892,7 +893,7 @@ function pick(i){
 function panel(){
   const live = db && connected;
   $('stat').innerHTML = '<span class="dot'+(live?' ok':'')+'"></span>' + (live ? 'Live verbonden · ' + online + ' telefoon' + (online===1?'':'s') : 'Geen live verbinding: kies met toetsen 1-4');
-  if (!vote) { $('vq').textContent = G.scene==='title' ? 'Scan de code met je telefoon en wacht op de eerste keuze.' : 'Wacht op de volgende keuze...'; $('vbars').innerHTML=''; $('vtot').textContent=''; }
+  if (!vote) { $('vq').textContent = document.body.classList.contains('showqr') ? 'Scan de code met je telefoon en wacht op de eerste keuze.' : 'Wacht op de volgende keuze...'; $('vbars').innerHTML=''; $('vtot').textContent=''; }
 }
 function idleVote(){ vote = null; document.body.classList.remove('voting'); if (db) db.ref(SESSION+'/state').set({open:false}); panel(); }
 
@@ -998,7 +999,8 @@ async function showCard(h, p){
   const b = $('big'); b.style.display='flex';
   b.innerHTML = '<div class="card"><h2></h2><p class="who"></p><p class="sm">SPATIE = beginnen</p></div>';
   b.querySelector('h2').textContent = h; b.querySelector('.who').textContent = p[0];
-  snd.join(); await waitAdvance(); b.style.display='none';
+  document.body.classList.add('showqr'); panel();
+  snd.join(); await waitAdvance(); b.style.display='none'; document.body.classList.remove('showqr'); panel();
 }
 function showEnd(k){
   hideText(); setScene('end');
@@ -1028,10 +1030,11 @@ function title(){
   hideText(); $('menu').style.display='none'; $('emoDoc').style.display=$('emoFoe').style.display='none'; showStats(false); meters();
   const b=$('big'); b.style.display='flex';
   b.innerHTML='<h1>MENDEL QUEST</h1><div class="start">▶ DRUK OP START</div>';
+  document.body.classList.add('showqr');
   if (db) db.ref(SESSION+'/state').set({open:false}).catch(()=>{});
   panel();
 }
-function start(lvl){ if (G.scene!=='title') return; $('big').style.display='none'; runId++; run(lvl===2 ? 'L2_card' : 'L1_card'); }
+function start(lvl){ if (G.scene!=='title') return; $('big').style.display='none'; document.body.classList.remove('showqr'); runId++; run(lvl===2 ? 'L2_card' : 'L1_card'); }
 
 /* ---------- GELUID (eigen piepjes) ---------- */
 let AC = null, muted = false;
